@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+{% block title %}Supervision des équipes{% endblock %}
+{% block content %}
+<div class="container-fluid px-4 py-4" style="max-width: 1360px;">
+
+    {# ---------- EDITORIAL HEADER ---------- #}
+    <header class="mb-2">
+        <span class="section-label section-label--accent">Direction d'agence</span>
+        <h1 style="font-family:'Fraunces',serif; font-weight:500; font-size:2.4rem; letter-spacing:-0.01em; margin:.25rem 0 .15rem;">
+            Supervision des équipes
+        </h1>
+        <p style="font-family:'Fraunces',serif; font-style:italic; font-size:1.05rem; color:var(--graphite); margin:0;">
+            Activité sur les {{ period_days }} derniers jours
+        </p>
+    </header>
+    <hr class="rule mb-4">
+
+    {# ---------- DATA TABLE ---------- #}
+    <div class="surface surface--flush">
+        <table class="data-table mb-0" style="width:100%;">
+            <thead>
+                <tr>
+                    <th style="width:34%;">Employé</th>
+                    <th style="width:22%;">Poste</th>
+                    <th style="width:14%;">Statut</th>
+                    <th style="width:14%; text-align:right;">Transactions</th>
+                    <th style="width:16%; text-align:right;">Volume traité</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for row in rows %}
+                <tr>
+                    <td>
+                        <div style="display:flex; align-items:center; gap:.85rem;">
+                            <div class="surface" style="width:42px; height:42px; padding:0; display:flex; align-items:center; justify-content:center; font-family:'Fraunces',serif; font-weight:500; font-size:1.05rem; color:var(--accent-deep); background:var(--accent-soft); border:1px solid var(--rule); border-radius:6px; flex-shrink:0;">
+                                {{ row.employee.user.get_full_name|default:row.employee.user.username|slice:":1"|upper }}
+                            </div>
+                            <div>
+                                <div style="font-family:'Fraunces',serif; font-size:1.05rem; font-weight:500; line-height:1.2;">
+                                    {{ row.employee.user.get_full_name|default:row.employee.user.username }}
+                                </div>
+                                <div style="font-family:'JetBrains Mono',monospace; font-size:.75rem; color:var(--graphite); letter-spacing:.04em; margin-top:.1rem;">
+                                    {{ row.employee.employee_id }}
+                                </div>
+                            </div>
+                        </div>
+                    </td>
+                    <td style="font-family:'Onest',sans-serif; color:var(--graphite);">{{ row.employee.position }}</td>
+                    <td><span class="tag tag--positive">{{ row.employee.get_status_display }}</span></td>
+                    <td style="text-align:right; font-family:'Fraunces',serif; font-weight:500; font-size:1.1rem; font-variant-numeric:tabular-nums;">
+                        {{ row.tx_count }}
+                    </td>
+                    <td style="text-align:right; font-family:'Fraunces',serif; font-weight:500; font-size:1.05rem; font-variant-numeric:tabular-nums; color:var(--accent-deep);">
+                        {{ row.tx_volume|floatformat:2 }}<span style="font-family:'JetBrains Mono',monospace; font-size:.7rem; letter-spacing:.12em; margin-left:.4rem; color:var(--graphite); font-weight:400;">MAD</span>
+                    </td>
+                </tr>
+            {% empty %}
+                <tr>
+                    <td colspan="5">
+                        <div class="empty-state" style="margin:1rem 0;">
+                            <span class="section-label">Équipe</span>
+                            <p class="empty-state__title">Aucun employé actif</p>
+                            <p class="empty-state__body">L'activité de cette agence apparaîtra ici une fois les affectations en place.</p>
+                        </div>
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

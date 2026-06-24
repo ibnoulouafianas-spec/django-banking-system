@@ -1,0 +1,151 @@
+{% extends 'base.html' %}
+{% block title %}Piloter l'agence{% endblock %}
+{% block content %}
+<div class="container-fluid px-4 py-4" style="max-width: 1400px;">
+
+    {# ---------- EDITORIAL HEADER ---------- #}
+    <header class="mb-2">
+        <span class="section-label section-label--accent">Direction d'agence</span>
+        <h1 style="font-family:'Fraunces',serif; font-weight:500; font-size:2.6rem; letter-spacing:-0.015em; margin:.25rem 0 .15rem; line-height:1.05;">
+            Piloter l'agence
+        </h1>
+        <p style="font-family:'Fraunces',serif; font-style:italic; font-size:1.05rem; color:var(--graphite); margin:0;">
+            Indicateurs clés &middot; 30 derniers jours
+        </p>
+    </header>
+    <hr class="rule mb-4">
+
+    {# ---------- TOP — 4 PRIMARY METRICS (with hairline verticals) ---------- #}
+    <section class="surface surface--flush" style="padding:32px 0; margin-bottom:24px;">
+        <div class="row g-0 align-items-stretch" style="text-align:left;">
+            <div class="col-md-3" style="padding:0 32px;">
+                <div class="metric" style="border:0; padding:0;">
+                    <div class="metric__label">Clients actifs</div>
+                    <div class="metric__value" style="font-family:'Fraunces',serif; font-weight:500; font-size:2.6rem; letter-spacing:-0.01em;">{{ active_customers }}</div>
+                    <div class="metric__delta metric__delta--positive">
+                        <span class="tag tag--positive">+{{ new_customers_30d }} sur 30 j</span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3" style="padding:0 32px; border-left:1px solid var(--rule);">
+                <div class="metric" style="border:0; padding:0;">
+                    <div class="metric__label">Comptes actifs</div>
+                    <div class="metric__value" style="font-family:'Fraunces',serif; font-weight:500; font-size:2.6rem; letter-spacing:-0.01em;">{{ active_accounts }}</div>
+                    <div class="metric__caption" style="font-family:'Fraunces',serif; font-style:italic; color:var(--graphite);">en service</div>
+                </div>
+            </div>
+            <div class="col-md-3" style="padding:0 32px; border-left:1px solid var(--rule);">
+                <div class="metric" style="border:0; padding:0;">
+                    <div class="metric__label">Total dépôts</div>
+                    <div class="figure figure--currency" style="font-family:'Fraunces',serif; font-weight:400; font-size:2.4rem; letter-spacing:-0.01em; line-height:1.05; color:var(--accent-deep);">
+                        {{ total_balance|floatformat:0 }}<span class="figure__symbol" style="font-family:'JetBrains Mono',monospace; font-size:.7rem; letter-spacing:.12em; margin-left:.4rem; color:var(--graphite);">MAD</span>
+                    </div>
+                    <div class="metric__caption" style="font-family:'Fraunces',serif; font-style:italic; color:var(--graphite); margin-top:.35rem;">patrimoine confié</div>
+                </div>
+            </div>
+            <div class="col-md-3" style="padding:0 32px; border-left:1px solid var(--rule);">
+                <div class="metric" style="border:0; padding:0;">
+                    <div class="metric__label">Transactions 30 j</div>
+                    <div class="metric__value" style="font-family:'Fraunces',serif; font-weight:500; font-size:2.6rem; letter-spacing:-0.01em;">{{ transactions_30d }}</div>
+                    <div class="metric__caption" style="font-family:'Fraunces',serif; font-style:italic; color:var(--graphite);">opérations traitées</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    {# ---------- MIDDLE — FLOWS (3 metrics) ---------- #}
+    <div class="d-flex justify-content-between align-items-baseline mb-2">
+        <span class="section-label">Flux financiers</span>
+        <span style="font-family:'Fraunces',serif; font-style:italic; font-size:.85rem; color:var(--mist);">en MAD</span>
+    </div>
+    <hr class="rule rule--soft mb-3">
+
+    <section class="surface surface--flush" style="padding:32px 0; margin-bottom:32px;">
+        <div class="row g-0 align-items-stretch">
+            <div class="col-md-4" style="padding:0 32px;">
+                <div class="metric" style="border:0; padding:0;">
+                    <div class="metric__label">Dépôts 30 j</div>
+                    <div class="figure figure--currency figure--positive" style="font-family:'Fraunces',serif; font-weight:400; font-size:2rem; letter-spacing:-0.01em;">
+                        {{ deposits_30d|floatformat:2 }}<span class="figure__symbol" style="font-family:'JetBrains Mono',monospace; font-size:.7rem; letter-spacing:.12em; margin-left:.4rem; color:var(--graphite);">MAD</span>
+                    </div>
+                    <div class="metric__caption" style="font-family:'Fraunces',serif; font-style:italic; color:var(--positive);">entrées de fonds</div>
+                </div>
+            </div>
+            <div class="col-md-4" style="padding:0 32px; border-left:1px solid var(--rule);">
+                <div class="metric" style="border:0; padding:0;">
+                    <div class="metric__label">Retraits 30 j</div>
+                    <div class="figure figure--currency figure--negative" style="font-family:'Fraunces',serif; font-weight:400; font-size:2rem; letter-spacing:-0.01em;">
+                        {{ withdrawals_30d|floatformat:2 }}<span class="figure__symbol" style="font-family:'JetBrains Mono',monospace; font-size:.7rem; letter-spacing:.12em; margin-left:.4rem; color:var(--graphite);">MAD</span>
+                    </div>
+                    <div class="metric__caption" style="font-family:'Fraunces',serif; font-style:italic; color:var(--negative);">sorties de fonds</div>
+                </div>
+            </div>
+            <div class="col-md-4" style="padding:0 32px; border-left:1px solid var(--rule);">
+                <div class="metric" style="border:0; padding:0;">
+                    <div class="metric__label">Virements 30 j</div>
+                    <div class="figure figure--currency" style="font-family:'Fraunces',serif; font-weight:400; font-size:2rem; letter-spacing:-0.01em;">
+                        {{ transfers_30d|floatformat:2 }}<span class="figure__symbol" style="font-family:'JetBrains Mono',monospace; font-size:.7rem; letter-spacing:.12em; margin-left:.4rem; color:var(--graphite);">MAD</span>
+                    </div>
+                    <div class="metric__caption" style="font-family:'Fraunces',serif; font-style:italic; color:var(--graphite);">circulation interbancaire</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    {# ---------- BOTTOM — ACTIONABLE ITEMS (4 cards) ---------- #}
+    <div class="d-flex justify-content-between align-items-baseline mb-2">
+        <span class="section-label">Dossiers en cours</span>
+        <span style="font-family:'Fraunces',serif; font-style:italic; font-size:.85rem; color:var(--mist);">à arbitrer</span>
+    </div>
+    <hr class="rule rule--soft mb-3">
+
+    <section class="row g-3">
+        <div class="col-md-3">
+            <a href="{% url 'credits:risk_dashboard' %}" class="surface surface--elevated" style="display:block; padding:24px; text-decoration:none; color:inherit; height:100%;">
+                <span class="section-label">Crédits en attente</span>
+                <div style="font-family:'Fraunces',serif; font-weight:500; font-size:2.4rem; letter-spacing:-0.01em; margin:.4rem 0 .25rem;">
+                    {{ credits_pending }}
+                </div>
+                <hr class="rule rule--soft my-2">
+                <span style="font-family:'Onest',sans-serif; font-size:.82rem; color:var(--accent); border-bottom:1px solid var(--accent); padding-bottom:1px;">Analyser le risque &rarr;</span>
+            </a>
+        </div>
+
+        <div class="col-md-3">
+            <div class="surface surface--elevated" style="padding:24px; height:100%;">
+                <span class="section-label">Crédits approuvés</span>
+                <div class="figure figure--currency" style="font-family:'Fraunces',serif; font-weight:500; font-size:1.9rem; letter-spacing:-0.01em; margin:.4rem 0 .25rem; color:var(--accent-deep);">
+                    {{ credits_approved_amount|floatformat:0 }}<span class="figure__symbol" style="font-family:'JetBrains Mono',monospace; font-size:.7rem; letter-spacing:.12em; margin-left:.4rem; color:var(--graphite);">MAD</span>
+                </div>
+                <hr class="rule rule--soft my-2">
+                <span style="font-family:'Fraunces',serif; font-style:italic; font-size:.85rem; color:var(--graphite);">engagement consenti</span>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <a href="{% url 'transactions:approval_queue' %}" class="surface surface--elevated" style="display:block; padding:24px; text-decoration:none; color:inherit; height:100%;">
+                <span class="section-label">Validations en attente</span>
+                <div style="font-family:'Fraunces',serif; font-weight:500; font-size:2.4rem; letter-spacing:-0.01em; margin:.4rem 0 .25rem; {% if pending_approvals %}color:var(--caution);{% endif %}">
+                    {{ pending_approvals }}
+                </div>
+                {% if pending_approvals %}
+                <span class="tag tag--caution">Action requise</span>
+                {% endif %}
+                <hr class="rule rule--soft my-2">
+                <span style="font-family:'Onest',sans-serif; font-size:.82rem; color:var(--accent); border-bottom:1px solid var(--accent); padding-bottom:1px;">Valider la file &rarr;</span>
+            </a>
+        </div>
+
+        <div class="col-md-3">
+            <div class="surface surface--elevated" style="padding:24px; height:100%;">
+                <span class="section-label">Cartes émises</span>
+                <div style="font-family:'Fraunces',serif; font-weight:500; font-size:2.4rem; letter-spacing:-0.01em; margin:.4rem 0 .25rem;">
+                    {{ active_cards }}<span style="color:var(--graphite); font-size:1.4rem;"> / </span><span style="color:var(--negative); font-size:1.8rem;">{{ blocked_cards }}</span>
+                </div>
+                <hr class="rule rule--soft my-2">
+                <span style="font-family:'Fraunces',serif; font-style:italic; font-size:.85rem; color:var(--graphite);">actives &middot; bloquées</span>
+            </div>
+        </div>
+    </section>
+</div>
+{% endblock %}

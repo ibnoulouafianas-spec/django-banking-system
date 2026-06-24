@@ -1,0 +1,99 @@
+{% extends 'base.html' %}
+{% block title %}{{ branch.name }}{% endblock %}
+{% block content %}
+<div class="container-fluid px-4 py-4" style="max-width: 1240px;">
+
+    {# ---------- EDITORIAL HEADER ---------- #}
+    <header class="d-flex justify-content-between align-items-end flex-wrap gap-3 mb-2">
+        <div>
+            <span class="section-label section-label--accent">Fiche agence</span>
+            <h1 style="font-family:'Fraunces',serif; font-weight:500; font-size:2.4rem; letter-spacing:-0.01em; margin:.25rem 0 .1rem;">
+                {{ branch.name }}
+            </h1>
+            <span style="font-family:'JetBrains Mono',monospace; font-size:.8rem; text-transform:uppercase; letter-spacing:.18em; color:var(--graphite);">
+                Code &middot; {{ branch.code }}
+            </span>
+        </div>
+        {% if user.role == 'admin' %}
+        <a href="{% url 'branches:edit' branch.pk %}" class="btn btn--outline">Modifier</a>
+        {% endif %}
+    </header>
+    <hr class="rule mb-4">
+
+    <div class="row g-4">
+
+        {# ---------- LEFT — INFORMATIONS ---------- #}
+        <div class="col-lg-6">
+            <div class="surface surface--elevated" style="padding:28px 32px;">
+                <span class="section-label">Informations</span>
+                <hr class="rule rule--soft mt-2 mb-3">
+                <dl class="row mb-0" style="margin:0;">
+                    <dt class="col-sm-5" style="font-family:'Onest',sans-serif; font-size:.78rem; text-transform:uppercase; letter-spacing:.08em; color:var(--graphite); font-weight:500; padding:.6rem 0; border-bottom:1px solid var(--rule-soft);">Ville</dt>
+                    <dd class="col-sm-7" style="font-family:'Fraunces',serif; font-size:1rem; padding:.6rem 0; margin:0; border-bottom:1px solid var(--rule-soft);">{{ branch.city|default:"—" }}</dd>
+
+                    <dt class="col-sm-5" style="font-family:'Onest',sans-serif; font-size:.78rem; text-transform:uppercase; letter-spacing:.08em; color:var(--graphite); font-weight:500; padding:.6rem 0; border-bottom:1px solid var(--rule-soft);">Adresse</dt>
+                    <dd class="col-sm-7" style="font-family:'Fraunces',serif; font-size:1rem; padding:.6rem 0; margin:0; border-bottom:1px solid var(--rule-soft);">{{ branch.address|default:"—" }}</dd>
+
+                    <dt class="col-sm-5" style="font-family:'Onest',sans-serif; font-size:.78rem; text-transform:uppercase; letter-spacing:.08em; color:var(--graphite); font-weight:500; padding:.6rem 0; border-bottom:1px solid var(--rule-soft);">Téléphone</dt>
+                    <dd class="col-sm-7" style="font-family:'JetBrains Mono',monospace; font-size:.92rem; padding:.6rem 0; margin:0; border-bottom:1px solid var(--rule-soft);">{{ branch.phone|default:"—" }}</dd>
+
+                    <dt class="col-sm-5" style="font-family:'Onest',sans-serif; font-size:.78rem; text-transform:uppercase; letter-spacing:.08em; color:var(--graphite); font-weight:500; padding:.6rem 0; border-bottom:1px solid var(--rule-soft);">Email</dt>
+                    <dd class="col-sm-7" style="font-family:'JetBrains Mono',monospace; font-size:.85rem; padding:.6rem 0; margin:0; border-bottom:1px solid var(--rule-soft); word-break:break-all;">{{ branch.email|default:"—" }}</dd>
+
+                    <dt class="col-sm-5" style="font-family:'Onest',sans-serif; font-size:.78rem; text-transform:uppercase; letter-spacing:.08em; color:var(--graphite); font-weight:500; padding:.6rem 0; border-bottom:1px solid var(--rule-soft);">Chef d'agence</dt>
+                    <dd class="col-sm-7" style="font-family:'Fraunces',serif; font-size:1rem; padding:.6rem 0; margin:0; border-bottom:1px solid var(--rule-soft); color:var(--accent-deep);">{{ branch.manager|default:"—" }}</dd>
+
+                    <dt class="col-sm-5" style="font-family:'Onest',sans-serif; font-size:.78rem; text-transform:uppercase; letter-spacing:.08em; color:var(--graphite); font-weight:500; padding:.6rem 0;">Ouverte le</dt>
+                    <dd class="col-sm-7" style="font-family:'Fraunces',serif; font-style:italic; font-size:1rem; padding:.6rem 0; margin:0;">{{ branch.opened_at|date:"d F Y" }}</dd>
+                </dl>
+            </div>
+        </div>
+
+        {# ---------- RIGHT — ÉQUIPE AFFECTÉE ---------- #}
+        <div class="col-lg-6">
+            <div class="surface surface--elevated" style="padding:28px 32px;">
+                <div class="d-flex justify-content-between align-items-baseline">
+                    <span class="section-label">Équipe affectée</span>
+                    <span style="font-family:'JetBrains Mono',monospace; font-size:.78rem; color:var(--graphite);">{{ assignments|length }} membre{{ assignments|length|pluralize:"s" }}</span>
+                </div>
+                <hr class="rule rule--soft mt-2 mb-3">
+
+                {% if assignments %}
+                <ul class="list-unstyled mb-0">
+                    {% for a in assignments %}
+                    <li style="display:flex; justify-content:space-between; align-items:center; padding:.85rem 0; border-bottom:1px solid var(--rule-soft);">
+                        <div>
+                            <div style="font-family:'Fraunces',serif; font-size:1.05rem; font-weight:500;">{{ a.employee.user.get_full_name }}</div>
+                            <div style="font-family:'Onest',sans-serif; font-size:.78rem; text-transform:uppercase; letter-spacing:.08em; color:var(--graphite); margin-top:.15rem;">
+                                {{ a.role_at_branch|default:a.employee.position }}
+                            </div>
+                        </div>
+                        <span class="tag tag--accent">Affecté</span>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <div class="empty-state" style="margin:.5rem 0;">
+                    <span class="section-label">Équipe</span>
+                    <p class="empty-state__title">Aucun employé affecté</p>
+                    <p class="empty-state__body">Cette agence attend ses premières affectations.</p>
+                </div>
+                {% endif %}
+
+                {% if user.role == 'admin' %}
+                <hr class="rule rule--soft my-3">
+                <div>
+                    <span class="section-label">Nouvelle affectation</span>
+                    <form method="post" action="{% url 'branches:assign_employee' branch.pk %}" class="mt-2">{% csrf_token %}
+                        <div class="row g-2 align-items-end">
+                            <div class="col-8">{{ assign_form.employee }}</div>
+                            <div class="col-4"><button class="btn btn--primary w-100">Affecter</button></div>
+                        </div>
+                    </form>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,124 @@
+{% extends 'base.html' %}
+{% block title %}{% if form.instance.pk %}Modifier l'agence{% else %}Nouvelle agence{% endif %}{% endblock %}
+{% block content %}
+<div class="container-fluid px-4 py-4" style="max-width: 920px;">
+
+    {# ---------- EDITORIAL HEADER ---------- #}
+    <header class="mb-2">
+        <span class="section-label section-label--accent">{% if form.instance.pk %}Édition{% else %}Création{% endif %}</span>
+        <h1 style="font-family:'Fraunces',serif; font-weight:500; font-size:2.2rem; letter-spacing:-0.01em; margin:.25rem 0 .1rem;">
+            {% if form.instance.pk %}Modifier l'agence{% else %}Nouvelle agence{% endif %}
+        </h1>
+        <p style="font-family:'Fraunces',serif; font-style:italic; color:var(--graphite); margin:0;">
+            {% if form.instance.pk %}{{ form.instance.name }} — {{ form.instance.code }}{% else %}Inscrire un nouveau point de réseau au registre.{% endif %}
+        </p>
+    </header>
+    <hr class="rule mb-4">
+
+    <form method="post" novalidate>{% csrf_token %}
+
+        {# ---------- IDENTITÉ ---------- #}
+        <section class="mb-4">
+            <div class="d-flex justify-content-between align-items-baseline mb-2">
+                <span class="section-label">Identité</span>
+                <span style="font-family:'Fraunces',serif; font-style:italic; font-size:.85rem; color:var(--mist);">I.</span>
+            </div>
+            <hr class="rule rule--soft mb-3">
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <label class="form-label" style="font-size:.78rem; text-transform:uppercase; letter-spacing:.08em; color:var(--graphite);">Code</label>
+                    {{ form.code }}
+                    {% if form.code.errors %}<div class="text-danger small mt-1">{{ form.code.errors }}</div>{% endif %}
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" style="font-size:.78rem; text-transform:uppercase; letter-spacing:.08em; color:var(--graphite);">Nom</label>
+                    {{ form.name }}
+                    {% if form.name.errors %}<div class="text-danger small mt-1">{{ form.name.errors }}</div>{% endif %}
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label" style="font-size:.78rem; text-transform:uppercase; letter-spacing:.08em; color:var(--graphite);">Ville</label>
+                    {{ form.city }}
+                    {% if form.city.errors %}<div class="text-danger small mt-1">{{ form.city.errors }}</div>{% endif %}
+                </div>
+            </div>
+        </section>
+
+        {# ---------- ADRESSE & CONTACT ---------- #}
+        <section class="mb-4">
+            <div class="d-flex justify-content-between align-items-baseline mb-2">
+                <span class="section-label">Adresse & contact</span>
+                <span style="font-family:'Fraunces',serif; font-style:italic; font-size:.85rem; color:var(--mist);">II.</span>
+            </div>
+            <hr class="rule rule--soft mb-3">
+            <div class="row g-3">
+                <div class="col-12">
+                    <label class="form-label" style="font-size:.78rem; text-transform:uppercase; letter-spacing:.08em; color:var(--graphite);">Adresse</label>
+                    {{ form.address }}
+                    {% if form.address.errors %}<div class="text-danger small mt-1">{{ form.address.errors }}</div>{% endif %}
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" style="font-size:.78rem; text-transform:uppercase; letter-spacing:.08em; color:var(--graphite);">Téléphone</label>
+                    {{ form.phone }}
+                    {% if form.phone.errors %}<div class="text-danger small mt-1">{{ form.phone.errors }}</div>{% endif %}
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" style="font-size:.78rem; text-transform:uppercase; letter-spacing:.08em; color:var(--graphite);">Email</label>
+                    {{ form.email }}
+                    {% if form.email.errors %}<div class="text-danger small mt-1">{{ form.email.errors }}</div>{% endif %}
+                </div>
+            </div>
+        </section>
+
+        {# ---------- MANAGEMENT ---------- #}
+        <section class="mb-4">
+            <div class="d-flex justify-content-between align-items-baseline mb-2">
+                <span class="section-label">Management</span>
+                <span style="font-family:'Fraunces',serif; font-style:italic; font-size:.85rem; color:var(--mist);">III.</span>
+            </div>
+            <hr class="rule rule--soft mb-3">
+            <div class="row g-3">
+                <div class="col-md-8">
+                    <label class="form-label" style="font-size:.78rem; text-transform:uppercase; letter-spacing:.08em; color:var(--graphite);">Chef d'agence</label>
+                    {{ form.manager }}
+                    {% if form.manager.errors %}<div class="text-danger small mt-1">{{ form.manager.errors }}</div>{% endif %}
+                </div>
+            </div>
+        </section>
+
+        {# ---------- STATUT ---------- #}
+        <section class="mb-4">
+            <div class="d-flex justify-content-between align-items-baseline mb-2">
+                <span class="section-label">Statut</span>
+                <span style="font-family:'Fraunces',serif; font-style:italic; font-size:.85rem; color:var(--mist);">IV.</span>
+            </div>
+            <hr class="rule rule--soft mb-3">
+            <div class="d-flex align-items-center gap-2" style="padding:.5rem 0;">
+                {{ form.is_active }}
+                <label class="form-check-label" style="font-family:'Fraunces',serif; font-size:1.05rem;">Agence active dans le réseau</label>
+            </div>
+            {% if form.is_active.errors %}<div class="text-danger small mt-1">{{ form.is_active.errors }}</div>{% endif %}
+        </section>
+
+        {# ---------- NOTES ---------- #}
+        <section class="mb-4">
+            <div class="d-flex justify-content-between align-items-baseline mb-2">
+                <span class="section-label">Notes</span>
+                <span style="font-family:'Fraunces',serif; font-style:italic; font-size:.85rem; color:var(--mist);">V.</span>
+            </div>
+            <hr class="rule rule--soft mb-3">
+            {{ form.notes }}
+            {% if form.notes.errors %}<div class="text-danger small mt-1">{{ form.notes.errors }}</div>{% endif %}
+        </section>
+
+        <hr class="rule mb-3">
+
+        {# ---------- ACTIONS ---------- #}
+        <div class="d-flex gap-2 justify-content-end">
+            <a href="{% url 'branches:list' %}" class="btn btn--ghost">Annuler</a>
+            <button type="submit" class="btn btn--primary">
+                {% if form.instance.pk %}Enregistrer les modifications{% else %}Créer l'agence{% endif %}
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}
