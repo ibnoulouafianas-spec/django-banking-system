@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"></head>
+<body style="font-family: Arial, sans-serif; background: #f4f4f4; padding: 20px;">
+    <div style="max-width: 600px; margin: 0 auto; background: white; border-radius: 10px; overflow: hidden;">
+        <div style="background: #1B3A5C; padding: 20px; text-align: center;">
+            <h2 style="color: white; margin: 0;">Agence Bancaire</h2>
+        </div>
+        <div style="padding: 30px;">
+            <h3>Notification de mise à jour de compte</h3>
+            <p>Bonjour {{ customer.full_name }},</p>
+            <p>Votre compte <strong>{{ account.account_number }}</strong> a été <strong>{{ action }}</strong>.</p>
+            <p>Si vous n'êtes pas à l'origine de cette opération, veuillez contacter votre agence sans délai.</p>
+            <p style="color: #666; margin-top: 20px;">Ceci est un message automatique de l'Agence Bancaire. Merci de ne pas y répondre.</p>
+        </div>
+    </div>
+</body>
+</html>

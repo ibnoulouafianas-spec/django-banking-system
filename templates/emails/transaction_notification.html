@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"></head>
+<body style="font-family: Arial, sans-serif; background: #f4f4f4; padding: 20px;">
+    <div style="max-width: 600px; margin: 0 auto; background: white; border-radius: 10px; overflow: hidden;">
+        <div style="background: #1B3A5C; padding: 20px; text-align: center;">
+            <h2 style="color: white; margin: 0;">Agence Bancaire</h2>
+        </div>
+        <div style="padding: 30px;">
+            <h3>Confirmation d'opération</h3>
+            <table style="width: 100%; border-collapse: collapse;">
+                <tr><td style="padding: 8px; border-bottom: 1px solid #eee; color: #666;">Identifiant d'opération</td><td style="padding: 8px; border-bottom: 1px solid #eee; font-weight: bold;">{{ transaction.transaction_id }}</td></tr>
+                <tr><td style="padding: 8px; border-bottom: 1px solid #eee; color: #666;">Type</td><td style="padding: 8px; border-bottom: 1px solid #eee; font-weight: bold;">{{ type_display }}</td></tr>
+                <tr><td style="padding: 8px; border-bottom: 1px solid #eee; color: #666;">Montant</td><td style="padding: 8px; border-bottom: 1px solid #eee; font-weight: bold;">{{ transaction.amount|floatformat:2 }} MAD</td></tr>
+                <tr><td style="padding: 8px; border-bottom: 1px solid #eee; color: #666;">Statut</td><td style="padding: 8px; border-bottom: 1px solid #eee; font-weight: bold;">{{ status_display }}</td></tr>
+                <tr><td style="padding: 8px; color: #666;">Date</td><td style="padding: 8px; font-weight: bold;">{{ transaction.created_at|date:"d/m/Y H:i" }}</td></tr>
+            </table>
+            <p style="margin-top: 20px; color: #666;">Nous vous remercions de votre confiance.</p>
+        </div>
+    </div>
+</body>
+</html>
