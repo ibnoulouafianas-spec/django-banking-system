@@ -1,0 +1,641 @@
+{% extends 'base.html' %}
+{% block title %}Cartes bancaires — {{ APP_NAME }}{% endblock %}
+
+{% block extra_css %}
+<style>
+/* ============================================================
+   MAISON BANCAIRE — Cards Module (inline scope)
+   Editorial luxury banking. Ivory canvas, Fraunces + Onest + Mono.
+   ============================================================ */
+.mb-cards {
+    --ivory: #F7F4ED;
+    --ivory-2: #EFEBE0;
+    --ink: #14181F;
+    --ink-2: #2A2F3A;
+    --muted: #6B6F78;
+    --hair: rgba(20,24,31,.12);
+    --hair-strong: rgba(20,24,31,.22);
+    --accent: var(--accent, #14181F);
+    --gold: #B5965A;
+    --gold-2: #8B6A1E;
+    --gold-light: #D4A848;
+    --positive: #2E6A4E;
+    --negative: #8E2A2A;
+    --caution: #8A5A1E;
+    --neutral: #5A5E68;
+
+    background: var(--ivory);
+    min-height: 100%;
+    padding: 56px clamp(20px, 5vw, 80px) 96px;
+    font-family: 'Onest', system-ui, -apple-system, sans-serif;
+    color: var(--ink);
+}
+
+.mb-cards * { box-sizing: border-box; }
+
+/* ---- Typography ---- */
+.mb-cards .mb-serif { font-family: 'Fraunces', 'Times New Roman', serif; }
+.mb-cards .mb-mono { font-family: 'JetBrains Mono', 'Menlo', monospace; }
+.mb-cards .mb-section-label {
+    font-family: 'Onest', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .22em;
+    text-transform: uppercase;
+    color: var(--muted);
+}
+.mb-cards .mb-display {
+    font-family: 'Fraunces', serif;
+    font-weight: 400;
+    font-size: clamp(38px, 5vw, 64px);
+    line-height: 1.02;
+    letter-spacing: -.02em;
+    color: var(--ink);
+    font-variation-settings: "opsz" 144;
+    margin: 0;
+}
+.mb-cards .mb-eyebrow {
+    font-family: 'Onest', sans-serif;
+    font-size: 11px;
+    letter-spacing: .32em;
+    text-transform: uppercase;
+    color: var(--muted);
+    font-weight: 500;
+}
+.mb-cards .mb-rule {
+    height: 1px;
+    background: var(--hair);
+    border: 0;
+    margin: 28px 0;
+}
+
+/* ---- Header ---- */
+.mb-cards .mb-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 32px;
+    flex-wrap: wrap;
+    padding-bottom: 32px;
+    border-bottom: 1px solid var(--hair);
+}
+.mb-cards .mb-header-meta {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-top: 16px;
+}
+.mb-cards .mb-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border: 1px solid var(--hair-strong);
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--ink);
+    background: transparent;
+}
+.mb-cards .mb-tag--positive { color: var(--positive); border-color: rgba(46,106,78,.4); background: rgba(46,106,78,.06); }
+.mb-cards .mb-tag--negative { color: var(--negative); border-color: rgba(142,42,42,.4); background: rgba(142,42,42,.06); }
+.mb-cards .mb-tag--caution  { color: var(--caution);  border-color: rgba(138,90,30,.4);  background: rgba(138,90,30,.06); }
+.mb-cards .mb-tag--neutral  { color: var(--neutral);  border-color: var(--hair-strong); background: transparent; }
+
+/* ---- Buttons ---- */
+.mb-cards .mb-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 22px;
+    font-family: 'Onest', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: .04em;
+    text-decoration: none;
+    border-radius: 0;
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: all .25s ease;
+    background: transparent;
+}
+.mb-cards .mb-btn--primary {
+    background: var(--ink);
+    color: var(--ivory);
+    border-color: var(--ink);
+}
+.mb-cards .mb-btn--primary:hover { background: var(--ink-2); color: var(--ivory); }
+.mb-cards .mb-btn--ghost {
+    color: var(--ink);
+    border-bottom: 1px solid var(--ink);
+    padding: 8px 0;
+}
+.mb-cards .mb-btn--ghost:hover { color: var(--muted); border-bottom-color: var(--muted); }
+.mb-cards .mb-btn--outline {
+    color: var(--ink);
+    border: 1px solid var(--hair-strong);
+    background: transparent;
+}
+.mb-cards .mb-btn--outline:hover { border-color: var(--ink); }
+
+/* ---- Filter band ---- */
+.mb-cards .mb-filterbar {
+    display: flex;
+    gap: 0;
+    margin: 32px 0 40px;
+    border-bottom: 1px solid var(--hair);
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+.mb-cards .mb-filterbar::-webkit-scrollbar { display: none; }
+.mb-cards .mb-filter {
+    flex-shrink: 0;
+    padding: 14px 20px 14px 0;
+    margin-right: 28px;
+    font-family: 'Onest', sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--muted);
+    text-decoration: none;
+    border-bottom: 1px solid transparent;
+    margin-bottom: -1px;
+    transition: color .2s ease, border-color .2s ease;
+    white-space: nowrap;
+}
+.mb-cards .mb-filter:hover { color: var(--ink); }
+.mb-cards .mb-filter.is-active {
+    color: var(--ink);
+    border-bottom-color: var(--ink);
+}
+.mb-cards .mb-filter sup {
+    font-family: 'Fraunces', serif;
+    font-size: 10px;
+    font-weight: 400;
+    margin-left: 6px;
+    color: var(--muted);
+    font-style: italic;
+    vertical-align: super;
+}
+
+/* ============================================================
+   BANK CARD MOCKUP — the centerpiece
+   ============================================================ */
+.mb-bankcard {
+    --bc-w: 280px;
+    --bc-h: calc(var(--bc-w) / 1.586);
+    --bc-base: #1A2238;
+    --bc-base-2: #0B1224;
+    --bc-text: #F7F4ED;
+
+    position: relative;
+    width: var(--bc-w);
+    height: var(--bc-h);
+    border-radius: 14px;
+    background:
+        radial-gradient(ellipse at top right, rgba(255,255,255,.15) 0%, transparent 50%),
+        radial-gradient(ellipse at bottom left, rgba(0,0,0,.35) 0%, transparent 60%),
+        linear-gradient(135deg, var(--bc-base) 0%, var(--bc-base-2) 100%);
+    color: var(--bc-text);
+    box-shadow:
+        0 1px 0 rgba(255,255,255,.08) inset,
+        0 -1px 0 rgba(0,0,0,.3) inset,
+        0 18px 40px -12px rgba(11,18,36,.45),
+        0 4px 12px -2px rgba(11,18,36,.25);
+    overflow: hidden;
+    font-family: 'Onest', sans-serif;
+    isolation: isolate;
+    transition: transform .35s cubic-bezier(.2,.7,.2,1), box-shadow .35s ease;
+}
+.mb-bankcard::before {
+    /* Metallic shine */
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(110deg,
+        transparent 30%,
+        rgba(255,255,255,.10) 45%,
+        rgba(255,255,255,.18) 50%,
+        rgba(255,255,255,.10) 55%,
+        transparent 70%);
+    pointer-events: none;
+    z-index: 1;
+}
+.mb-bankcard::after {
+    /* Paper-grain / noise */
+    content: '';
+    position: absolute;
+    inset: 0;
+    opacity: .04;
+    pointer-events: none;
+    z-index: 2;
+    background-image:
+        radial-gradient(circle at 23% 12%, rgba(255,255,255,1) 0.5px, transparent 0.5px),
+        radial-gradient(circle at 71% 38%, rgba(255,255,255,1) 0.5px, transparent 0.5px),
+        radial-gradient(circle at 47% 67%, rgba(255,255,255,1) 0.5px, transparent 0.5px),
+        radial-gradient(circle at 88% 84%, rgba(255,255,255,1) 0.5px, transparent 0.5px),
+        radial-gradient(circle at 12% 91%, rgba(255,255,255,1) 0.5px, transparent 0.5px);
+    background-size: 3px 3px, 4px 4px, 5px 5px, 2px 2px, 6px 6px;
+}
+
+/* Card variants by type via accent */
+.mb-bankcard--customer { --bc-base: #1B2A4A; --bc-base-2: #07101F; }
+.mb-bankcard--employee { --bc-base: #0E3A3E; --bc-base-2: #04181A; }
+.mb-bankcard--chef     { --bc-base: #4A2E0E; --bc-base-2: #1F1304; }
+.mb-bankcard--admin    { --bc-base: #3A0E1A; --bc-base-2: #18040C; }
+
+/* Type accents (network/card_type) */
+.mb-bankcard--credit   { --bc-base: #2A1B4A; --bc-base-2: #0E0720; }
+.mb-bankcard--debit    { --bc-base: #1B2A4A; --bc-base-2: #07101F; }
+.mb-bankcard--prepaid  { --bc-base: #2A4A3E; --bc-base-2: #0A1A14; }
+
+/* Blocked card: desaturated */
+.mb-bankcard--blocked {
+    --bc-base: #2A2A2E;
+    --bc-base-2: #14141A;
+    filter: grayscale(.55) brightness(.85);
+}
+.mb-bankcard--expired {
+    --bc-base: #1F1F22;
+    --bc-base-2: #0A0A0C;
+    filter: grayscale(.85) brightness(.7);
+    opacity: .85;
+}
+.mb-bankcard--pending {
+    --bc-base: #3A3416;
+    --bc-base-2: #161306;
+}
+
+.mb-bankcard-inner {
+    position: relative;
+    z-index: 3;
+    width: 100%;
+    height: 100%;
+    padding: clamp(16px, 5%, 22px);
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    gap: 0;
+}
+
+/* Top row */
+.mb-bankcard-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+}
+.mb-bankcard-brand {
+    font-family: 'Fraunces', serif;
+    font-weight: 500;
+    font-size: 9px;
+    letter-spacing: .35em;
+    text-transform: uppercase;
+    opacity: .85;
+}
+.mb-bankcard-brand small {
+    display: block;
+    font-size: 7px;
+    letter-spacing: .25em;
+    opacity: .55;
+    font-weight: 400;
+    margin-top: 2px;
+    font-style: italic;
+}
+.mb-bankcard-network {
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-weight: 600;
+    font-size: 16px;
+    letter-spacing: .04em;
+    color: rgba(247,244,237,.85);
+    text-shadow: 0 1px 0 rgba(0,0,0,.2);
+}
+
+/* Middle: chip + number */
+.mb-bankcard-middle {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: clamp(10px, 4%, 16px);
+    padding: 6px 0;
+}
+
+/* EMV chip */
+.mb-chip {
+    width: 36px;
+    height: 28px;
+    border-radius: 5px;
+    background:
+        linear-gradient(135deg, #E8C46E 0%, #B5965A 35%, #8B6A1E 75%, #6B4F12 100%);
+    box-shadow:
+        0 1px 0 rgba(255,255,255,.35) inset,
+        0 -1px 0 rgba(0,0,0,.3) inset,
+        0 2px 4px rgba(0,0,0,.4);
+    position: relative;
+}
+.mb-chip::before {
+    content: '';
+    position: absolute;
+    inset: 4px 5px;
+    border-radius: 2px;
+    background:
+        linear-gradient(to right,
+            transparent 0%, transparent 18%,
+            rgba(0,0,0,.25) 18%, rgba(0,0,0,.25) 22%,
+            transparent 22%, transparent 38%,
+            rgba(0,0,0,.25) 38%, rgba(0,0,0,.25) 42%,
+            transparent 42%, transparent 58%,
+            rgba(0,0,0,.25) 58%, rgba(0,0,0,.25) 62%,
+            transparent 62%, transparent 78%,
+            rgba(0,0,0,.25) 78%, rgba(0,0,0,.25) 82%,
+            transparent 82%, transparent 100%),
+        linear-gradient(to bottom,
+            transparent 0%, transparent 18%,
+            rgba(0,0,0,.25) 18%, rgba(0,0,0,.25) 22%,
+            transparent 22%, transparent 38%,
+            rgba(0,0,0,.25) 38%, rgba(0,0,0,.25) 42%,
+            transparent 42%, transparent 58%,
+            rgba(0,0,0,.25) 58%, rgba(0,0,0,.25) 62%,
+            transparent 62%, transparent 78%,
+            rgba(0,0,0,.25) 78%, rgba(0,0,0,.25) 82%,
+            transparent 82%, transparent 100%);
+}
+.mb-chip::after {
+    /* contactless wave hint */
+    content: '))';
+    position: absolute;
+    right: -16px;
+    top: 50%;
+    transform: translateY(-50%) rotate(0deg);
+    font-size: 14px;
+    color: rgba(247,244,237,.45);
+    letter-spacing: -2px;
+    font-family: serif;
+}
+
+.mb-bankcard-number {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: clamp(13px, 5.4%, 18px);
+    font-weight: 500;
+    letter-spacing: .14em;
+    color: var(--bc-text);
+    text-shadow: 0 1px 1px rgba(0,0,0,.35);
+    white-space: nowrap;
+}
+
+/* Bottom */
+.mb-bankcard-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 12px;
+}
+.mb-bankcard-field { min-width: 0; }
+.mb-bankcard-label {
+    font-family: 'Onest', sans-serif;
+    font-size: 7.5px;
+    font-weight: 500;
+    letter-spacing: .25em;
+    text-transform: uppercase;
+    opacity: .55;
+    margin-bottom: 3px;
+}
+.mb-bankcard-value {
+    font-family: 'Onest', sans-serif;
+    font-size: 11.5px;
+    font-weight: 500;
+    letter-spacing: .06em;
+    color: var(--bc-text);
+    text-transform: uppercase;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 160px;
+}
+.mb-bankcard-value.mb-mono { font-family: 'JetBrains Mono', monospace; }
+
+/* Blocked diagonal strip */
+.mb-bankcard-stamp {
+    position: absolute;
+    top: 18px;
+    right: -42px;
+    transform: rotate(28deg);
+    z-index: 4;
+    padding: 4px 48px;
+    background: rgba(142,42,42,.85);
+    color: #fff;
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-weight: 600;
+    font-size: 11px;
+    letter-spacing: .25em;
+    text-transform: uppercase;
+    box-shadow: 0 2px 8px rgba(0,0,0,.3);
+    text-align: center;
+}
+.mb-bankcard-stamp--expired { background: rgba(90,94,104,.85); }
+.mb-bankcard-stamp--pending { background: rgba(138,90,30,.85); }
+
+/* Large variant for detail page */
+.mb-bankcard--lg { --bc-w: 420px; }
+.mb-bankcard--lg .mb-chip { width: 44px; height: 34px; }
+.mb-bankcard--lg .mb-bankcard-number { font-size: 22px; letter-spacing: .16em; }
+.mb-bankcard--lg .mb-bankcard-brand { font-size: 11px; }
+.mb-bankcard--lg .mb-bankcard-brand small { font-size: 8px; }
+.mb-bankcard--lg .mb-bankcard-network { font-size: 22px; }
+.mb-bankcard--lg .mb-bankcard-label { font-size: 9px; }
+.mb-bankcard--lg .mb-bankcard-value { font-size: 14px; max-width: 220px; }
+
+/* ============================================================
+   Card Grid for list page
+   ============================================================ */
+.mb-cardgrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 48px 36px;
+    margin-top: 8px;
+}
+.mb-cardcell {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    text-decoration: none;
+    color: inherit;
+    transition: transform .35s ease;
+}
+.mb-cardcell:hover { transform: translateY(-4px); color: inherit; }
+.mb-cardcell:hover .mb-bankcard {
+    box-shadow:
+        0 1px 0 rgba(255,255,255,.08) inset,
+        0 -1px 0 rgba(0,0,0,.3) inset,
+        0 28px 60px -16px rgba(11,18,36,.55),
+        0 6px 16px -2px rgba(11,18,36,.3);
+}
+.mb-cardcell-meta {
+    margin-top: 20px;
+    width: 280px;
+    max-width: 100%;
+    padding-top: 14px;
+    border-top: 1px solid var(--hair);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+.mb-cardcell-name {
+    font-family: 'Fraunces', serif;
+    font-size: 17px;
+    font-weight: 500;
+    color: var(--ink);
+    line-height: 1.2;
+    letter-spacing: -.005em;
+}
+.mb-cardcell-sub {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 4px;
+    gap: 8px;
+}
+.mb-cardcell-link {
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-size: 13px;
+    color: var(--ink);
+    text-decoration: none;
+    border-bottom: 1px solid currentColor;
+    padding-bottom: 1px;
+    transition: color .2s ease;
+}
+.mb-cardcell-link:hover { color: var(--muted); }
+.mb-cardcell-acct {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: .04em;
+}
+
+/* Empty state */
+.mb-empty {
+    text-align: center;
+    padding: 96px 24px;
+    border: 1px dashed var(--hair-strong);
+    margin-top: 32px;
+}
+.mb-empty-title {
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-size: 28px;
+    font-weight: 400;
+    color: var(--ink);
+    margin: 0 0 8px;
+}
+.mb-empty-sub {
+    color: var(--muted);
+    font-size: 14px;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="mb-cards">
+
+    {# ---------- Editorial header ---------- #}
+    <header class="mb-header">
+        <div>
+            <p class="mb-eyebrow">Maison Bancaire — Instruments de paiement</p>
+            <h1 class="mb-display mb-serif">
+                {% if user.role == 'customer' %}<em style="font-weight:400;">Vos</em> cartes{% else %}Cartes <em style="font-weight:400;">bancaires</em>{% endif %}
+            </h1>
+            <div class="mb-header-meta">
+                <span class="mb-section-label">{{ cards|length }} cart{{ cards|length|pluralize:"e,es" }}</span>
+                {% if status %}<span class="mb-tag mb-tag--neutral">Filtre · {{ status }}</span>{% endif %}
+            </div>
+        </div>
+        {% if user.role != 'customer' %}
+        <a href="{% url 'cards:issue' %}" class="mb-btn mb-btn--primary">
+            <span style="font-size:14px; line-height:1;">+</span> Émettre une carte
+        </a>
+        {% endif %}
+    </header>
+
+    {# ---------- Filter band ---------- #}
+    <nav class="mb-filterbar" aria-label="Filtre par statut">
+        <a href="{% url 'cards:list' %}" class="mb-filter {% if not status %}is-active{% endif %}">Toutes</a>
+        <a href="?status=pending" class="mb-filter {% if status == 'pending' %}is-active{% endif %}">En attente</a>
+        <a href="?status=active" class="mb-filter {% if status == 'active' %}is-active{% endif %}">Actives</a>
+        <a href="?status=blocked" class="mb-filter {% if status == 'blocked' %}is-active{% endif %}">Bloquées</a>
+        <a href="?status=expired" class="mb-filter {% if status == 'expired' %}is-active{% endif %}">Expirées</a>
+    </nav>
+
+    {# ---------- Card grid ---------- #}
+    <section class="mb-cardgrid">
+    {% for card in cards %}
+        <a href="{% url 'cards:detail' card.pk %}" class="mb-cardcell">
+            <div class="mb-bankcard mb-bankcard--{{ card.card_type }} {% if card.status == 'blocked' %}mb-bankcard--blocked{% elif card.status == 'expired' %}mb-bankcard--expired{% elif card.status == 'pending' %}mb-bankcard--pending{% endif %}">
+                <div class="mb-bankcard-inner">
+                    <div class="mb-bankcard-top">
+                        <div class="mb-bankcard-brand">
+                            Maison Bancaire
+                            <small>Établissement de paiement</small>
+                        </div>
+                        <div class="mb-bankcard-network">{{ card.get_network_display|upper }}</div>
+                    </div>
+                    <div class="mb-bankcard-middle">
+                        <div class="mb-chip" aria-hidden="true"></div>
+                        <div class="mb-bankcard-number">**** **** **** {{ card.card_number|slice:"-4:" }}</div>
+                    </div>
+                    <div class="mb-bankcard-bottom">
+                        <div class="mb-bankcard-field">
+                            <div class="mb-bankcard-label">Titulaire</div>
+                            <div class="mb-bankcard-value">{{ card.holder_name }}</div>
+                        </div>
+                        <div class="mb-bankcard-field" style="text-align:right;">
+                            <div class="mb-bankcard-label">Expire</div>
+                            <div class="mb-bankcard-value mb-mono">{{ card.expiry_date|date:"m/y" }}</div>
+                        </div>
+                    </div>
+                </div>
+                {% if card.status == 'blocked' %}
+                <div class="mb-bankcard-stamp">Bloquée</div>
+                {% elif card.status == 'expired' %}
+                <div class="mb-bankcard-stamp mb-bankcard-stamp--expired">Expirée</div>
+                {% elif card.status == 'pending' %}
+                <div class="mb-bankcard-stamp mb-bankcard-stamp--pending">En attente</div>
+                {% endif %}
+            </div>
+
+            <div class="mb-cardcell-meta">
+                <div class="mb-cardcell-name">{{ card.holder_name }}</div>
+                <div class="mb-cardcell-acct">{{ card.account.account_number }} · {{ card.get_card_type_display }}</div>
+                <div class="mb-cardcell-sub">
+                    <span class="mb-tag
+                        {% if card.status == 'active' %}mb-tag--positive
+                        {% elif card.status == 'blocked' %}mb-tag--negative
+                        {% elif card.status == 'pending' %}mb-tag--caution
+                        {% else %}mb-tag--neutral{% endif %}">{{ card.get_status_display }}</span>
+                    <span class="mb-cardcell-link">Voir →</span>
+                </div>
+            </div>
+        </a>
+    {% empty %}
+        <div class="mb-empty" style="grid-column: 1 / -1;">
+            <p class="mb-empty-title">Aucune carte trouvée</p>
+            <p class="mb-empty-sub">Affinez vos filtres ou {% if user.role != 'customer' %}<a href="{% url 'cards:issue' %}" style="color:var(--ink); border-bottom:1px solid var(--ink); text-decoration:none;">émettez une nouvelle carte</a>{% else %}contactez votre conseiller{% endif %}.</p>
+        </div>
+    {% endfor %}
+    </section>
+
+    {% if is_paginated %}
+    <nav class="mb-pagination" style="margin-top:48px; padding-top:24px; border-top:1px solid var(--hair); display:flex; justify-content:space-between; align-items:center; font-size:13px; color:var(--muted);">
+        <div class="mb-section-label">Page {{ page_obj.number }} sur {{ paginator.num_pages }}</div>
+        <div style="display:flex; gap:24px;">
+            {% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}{% if status %}&status={{ status }}{% endif %}" class="mb-btn mb-btn--ghost">← Précédent</a>{% endif %}
+            {% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}{% if status %}&status={{ status }}{% endif %}" class="mb-btn mb-btn--ghost">Suivant →</a>{% endif %}
+        </div>
+    </nav>
+    {% endif %}
+
+</div>
+{% endblock %}

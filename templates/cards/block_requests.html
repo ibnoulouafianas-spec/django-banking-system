@@ -1,0 +1,228 @@
+{% extends 'base.html' %}
+{% block title %}Demandes de blocage — {{ APP_NAME }}{% endblock %}
+
+{% block extra_css %}
+<style>
+.mb-cards {
+    --ivory: #F7F4ED;
+    --ink: #14181F;
+    --ink-2: #2A2F3A;
+    --muted: #6B6F78;
+    --hair: rgba(20,24,31,.12);
+    --hair-strong: rgba(20,24,31,.22);
+    --positive: #2E6A4E;
+    --negative: #8E2A2A;
+    --caution: #8A5A1E;
+    --neutral: #5A5E68;
+
+    background: var(--ivory);
+    min-height: 100%;
+    padding: 56px clamp(20px, 5vw, 80px) 96px;
+    font-family: 'Onest', sans-serif;
+    color: var(--ink);
+}
+.mb-cards * { box-sizing: border-box; }
+.mb-cards .mb-serif { font-family: 'Fraunces', serif; }
+.mb-cards .mb-mono  { font-family: 'JetBrains Mono', monospace; }
+
+.mb-cards .mb-eyebrow {
+    font-size: 11px;
+    letter-spacing: .32em;
+    text-transform: uppercase;
+    color: var(--muted);
+    font-weight: 500;
+}
+.mb-cards .mb-display {
+    font-family: 'Fraunces', serif;
+    font-weight: 400;
+    font-size: clamp(34px, 4.5vw, 56px);
+    line-height: 1.04;
+    letter-spacing: -.02em;
+    margin: 8px 0 0;
+    font-variation-settings: "opsz" 144;
+}
+.mb-cards .mb-section-label {
+    font-family: 'Onest', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .22em;
+    text-transform: uppercase;
+    color: var(--muted);
+    display: block;
+}
+
+.mb-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 24px;
+    padding-bottom: 32px;
+    border-bottom: 1px solid var(--hair);
+    margin-bottom: 48px;
+    flex-wrap: wrap;
+}
+.mb-head-meta {
+    display: flex; gap: 14px; margin-top: 14px;
+}
+.mb-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px;
+    border: 1px solid var(--hair-strong);
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+}
+.mb-tag--positive { color: var(--positive); border-color: rgba(46,106,78,.4); background: rgba(46,106,78,.06); }
+.mb-tag--negative { color: var(--negative); border-color: rgba(142,42,42,.4); background: rgba(142,42,42,.06); }
+.mb-tag--caution  { color: var(--caution);  border-color: rgba(138,90,30,.4);  background: rgba(138,90,30,.06); }
+.mb-tag--neutral  { color: var(--neutral);  border-color: var(--hair-strong); }
+
+.mb-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 0;
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-size: 14px;
+    color: var(--ink);
+    text-decoration: none;
+    border-bottom: 1px solid var(--ink);
+    transition: color .2s ease, border-color .2s ease;
+}
+.mb-btn:hover { color: var(--muted); border-bottom-color: var(--muted); }
+
+/* Data table */
+.mb-data-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 24px;
+}
+.mb-data-table th, .mb-data-table td {
+    text-align: left;
+    padding: 20px 18px;
+    border-bottom: 1px solid var(--hair);
+    font-size: 14px;
+    vertical-align: middle;
+}
+.mb-data-table th {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: .22em;
+    text-transform: uppercase;
+    color: var(--muted);
+    border-bottom: 1px solid var(--hair-strong);
+    background: transparent;
+    padding: 14px 18px;
+}
+.mb-data-table th:first-child, .mb-data-table td:first-child { padding-left: 0; }
+.mb-data-table th:last-child, .mb-data-table td:last-child { padding-right: 0; text-align: right; }
+.mb-data-table tbody tr {
+    transition: background .15s ease;
+}
+.mb-data-table tbody tr:hover { background: rgba(20,24,31,.025); }
+.mb-data-table tbody tr:last-child td { border-bottom: 0; }
+
+.mb-date {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: .04em;
+}
+.mb-card-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    color: var(--ink);
+    letter-spacing: .08em;
+}
+.mb-client {
+    font-family: 'Fraunces', serif;
+    font-size: 16px;
+    color: var(--ink);
+    font-weight: 500;
+}
+.mb-reason {
+    color: var(--ink-2);
+    font-size: 14px;
+}
+
+/* Empty state */
+.mb-empty {
+    text-align: center;
+    padding: 96px 24px;
+    border: 1px dashed var(--hair-strong);
+    margin-top: 24px;
+}
+.mb-empty-title {
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-size: 26px;
+    font-weight: 400;
+    color: var(--ink);
+    margin: 0 0 8px;
+}
+.mb-empty-sub {
+    color: var(--muted);
+    font-size: 14px;
+    margin: 0;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="mb-cards">
+
+    <header class="mb-head">
+        <div>
+            <p class="mb-eyebrow">Maison Bancaire — Supervision</p>
+            <h1 class="mb-display mb-serif">Demandes de <em style="font-weight:400;">blocage</em> de cartes</h1>
+            <div class="mb-head-meta">
+                <span class="mb-section-label">{{ block_requests|length }} demande{{ block_requests|length|pluralize }}</span>
+            </div>
+        </div>
+        <a href="{% url 'cards:list' %}" class="mb-btn">← Toutes les cartes</a>
+    </header>
+
+    {% if block_requests %}
+    <table class="mb-data-table">
+        <thead>
+            <tr>
+                <th>Date</th>
+                <th>Carte</th>
+                <th>Client</th>
+                <th>Motif</th>
+                <th>Statut</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for br in block_requests %}
+            <tr>
+                <td><div class="mb-date">{{ br.created_at|date:"d/m/Y" }}</div><div class="mb-date" style="font-size:11px; opacity:.7;">{{ br.created_at|date:"H:i" }}</div></td>
+                <td><span class="mb-card-num">{{ br.card.masked_number }}</span></td>
+                <td><span class="mb-client">{{ br.card.account.customer.full_name }}</span></td>
+                <td><span class="mb-reason">{{ br.get_reason_display }}</span></td>
+                <td>
+                    <span class="mb-tag
+                        {% if br.status == 'processed' %}mb-tag--positive
+                        {% elif br.status == 'rejected' %}mb-tag--negative
+                        {% else %}mb-tag--caution{% endif %}">{{ br.get_status_display }}</span>
+                </td>
+                <td><a href="{% url 'cards:detail' br.card.pk %}" class="mb-btn">Voir →</a></td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="mb-empty">
+        <p class="mb-empty-title">Aucune demande de blocage</p>
+        <p class="mb-empty-sub">Les demandes de blocage signalées par les clients s'afficheront ici.</p>
+    </div>
+    {% endif %}
+
+</div>
+{% endblock %}

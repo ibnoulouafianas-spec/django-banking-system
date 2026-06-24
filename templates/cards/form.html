@@ -1,0 +1,231 @@
+{% extends 'base.html' %}
+{% block title %}Émettre une carte — {{ APP_NAME }}{% endblock %}
+
+{% block extra_css %}
+<style>
+/* Maison Bancaire — Card issue form */
+.mb-cards {
+    --ivory: #F7F4ED;
+    --ink: #14181F;
+    --ink-2: #2A2F3A;
+    --muted: #6B6F78;
+    --hair: rgba(20,24,31,.12);
+    --hair-strong: rgba(20,24,31,.22);
+    --negative: #8E2A2A;
+
+    background: var(--ivory);
+    min-height: 100%;
+    padding: 56px clamp(20px, 5vw, 80px) 96px;
+    font-family: 'Onest', sans-serif;
+    color: var(--ink);
+}
+.mb-cards * { box-sizing: border-box; }
+.mb-cards .mb-serif { font-family: 'Fraunces', serif; }
+.mb-cards .mb-mono  { font-family: 'JetBrains Mono', monospace; }
+
+.mb-cards .mb-eyebrow {
+    font-size: 11px;
+    letter-spacing: .32em;
+    text-transform: uppercase;
+    color: var(--muted);
+    font-weight: 500;
+}
+.mb-cards .mb-display {
+    font-family: 'Fraunces', serif;
+    font-weight: 400;
+    font-size: clamp(34px, 4.5vw, 56px);
+    line-height: 1.04;
+    letter-spacing: -.02em;
+    margin: 8px 0 0;
+    font-variation-settings: "opsz" 144;
+}
+.mb-cards .mb-section-label {
+    font-family: 'Onest', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .22em;
+    text-transform: uppercase;
+    color: var(--muted);
+    display: block;
+    margin-bottom: 24px;
+}
+
+.mb-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 24px;
+    padding-bottom: 32px;
+    border-bottom: 1px solid var(--hair);
+    margin-bottom: 56px;
+    flex-wrap: wrap;
+}
+
+/* Form layout */
+.mb-form-wrap {
+    max-width: 760px;
+    margin: 0 auto;
+}
+.mb-form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 36px 48px;
+    margin-bottom: 40px;
+}
+.mb-form-grid .mb-field--full { grid-column: 1 / -1; }
+@media (max-width: 700px) { .mb-form-grid { grid-template-columns: 1fr; gap: 28px; } }
+
+.mb-field { display: flex; flex-direction: column; }
+.mb-field label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: .22em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 12px;
+}
+.mb-field input,
+.mb-field select,
+.mb-field textarea {
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid var(--hair-strong);
+    border-radius: 0 !important;
+    padding: 12px 0 !important;
+    font-family: 'Onest', sans-serif;
+    font-size: 16px;
+    color: var(--ink);
+    outline: none;
+    width: 100%;
+    transition: border-color .2s ease;
+    box-shadow: none !important;
+}
+.mb-field input:focus,
+.mb-field select:focus,
+.mb-field textarea:focus {
+    border-bottom-color: var(--ink) !important;
+    outline: none !important;
+    box-shadow: none !important;
+}
+.mb-field input[type="number"] { font-family: 'JetBrains Mono', monospace; font-size: 18px; letter-spacing: .04em; }
+.mb-field .mb-hint {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 8px;
+    font-style: italic;
+    font-family: 'Fraunces', serif;
+}
+.mb-field .mb-errors {
+    margin-top: 8px;
+    font-size: 12px;
+    color: var(--negative);
+}
+.mb-field .mb-errors ul { margin: 0; padding: 0; list-style: none; }
+
+.mb-alert {
+    border: 1px solid rgba(142,42,42,.4);
+    background: rgba(142,42,42,.06);
+    color: var(--negative);
+    padding: 16px 20px;
+    margin-bottom: 32px;
+    font-size: 13px;
+}
+
+.mb-actions {
+    display: flex;
+    gap: 24px;
+    align-items: center;
+    padding-top: 32px;
+    border-top: 1px solid var(--hair);
+}
+.mb-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 32px;
+    font-family: 'Onest', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: .04em;
+    text-decoration: none;
+    border-radius: 0;
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: all .25s ease;
+    background: transparent;
+}
+.mb-btn--primary { background: var(--ink); color: var(--ivory); border-color: var(--ink); }
+.mb-btn--primary:hover { background: var(--ink-2); }
+.mb-btn--ghost { color: var(--ink); padding: 8px 0; border-bottom: 1px solid var(--ink); }
+.mb-btn--ghost:hover { color: var(--muted); border-bottom-color: var(--muted); }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="mb-cards">
+    <header class="mb-head">
+        <div>
+            <p class="mb-eyebrow">Maison Bancaire — Émission</p>
+            <h1 class="mb-display mb-serif">Émettre une <em style="font-weight:400;">nouvelle</em> carte</h1>
+        </div>
+        <a href="{% url 'cards:list' %}" class="mb-btn mb-btn--ghost">← Retour aux cartes</a>
+    </header>
+
+    <div class="mb-form-wrap">
+        <span class="mb-section-label">Détails de l'instrument</span>
+
+        <form method="post" novalidate>
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+                <div class="mb-alert">{{ form.non_field_errors }}</div>
+            {% endif %}
+
+            <div class="mb-form-grid">
+                <div class="mb-field mb-field--full">
+                    <label for="{{ form.account.id_for_label }}">Compte associé</label>
+                    {{ form.account }}
+                    <p class="mb-hint">Le compte sur lequel les opérations seront imputées.</p>
+                    {% if form.account.errors %}<div class="mb-errors">{{ form.account.errors }}</div>{% endif %}
+                </div>
+
+                <div class="mb-field mb-field--full">
+                    <label for="{{ form.holder_name.id_for_label }}">Titulaire (nom imprimé)</label>
+                    {{ form.holder_name }}
+                    <p class="mb-hint">Tel qu'il apparaîtra en relief sur la carte.</p>
+                    {% if form.holder_name.errors %}<div class="mb-errors">{{ form.holder_name.errors }}</div>{% endif %}
+                </div>
+
+                <div class="mb-field">
+                    <label for="{{ form.card_type.id_for_label }}">Type</label>
+                    {{ form.card_type }}
+                    {% if form.card_type.errors %}<div class="mb-errors">{{ form.card_type.errors }}</div>{% endif %}
+                </div>
+
+                <div class="mb-field">
+                    <label for="{{ form.network.id_for_label }}">Réseau</label>
+                    {{ form.network }}
+                    {% if form.network.errors %}<div class="mb-errors">{{ form.network.errors }}</div>{% endif %}
+                </div>
+
+                <div class="mb-field">
+                    <label for="{{ form.daily_withdrawal_limit.id_for_label }}">Plafond retrait journalier <small style="font-family:'Fraunces',serif; font-style:italic; letter-spacing:.04em; color:var(--muted);">— MAD</small></label>
+                    {{ form.daily_withdrawal_limit }}
+                    {% if form.daily_withdrawal_limit.errors %}<div class="mb-errors">{{ form.daily_withdrawal_limit.errors }}</div>{% endif %}
+                </div>
+
+                <div class="mb-field">
+                    <label for="{{ form.monthly_payment_limit.id_for_label }}">Plafond paiement mensuel <small style="font-family:'Fraunces',serif; font-style:italic; letter-spacing:.04em; color:var(--muted);">— MAD</small></label>
+                    {{ form.monthly_payment_limit }}
+                    {% if form.monthly_payment_limit.errors %}<div class="mb-errors">{{ form.monthly_payment_limit.errors }}</div>{% endif %}
+                </div>
+            </div>
+
+            <div class="mb-actions">
+                <button type="submit" class="mb-btn mb-btn--primary">Émettre la carte →</button>
+                <a href="{% url 'cards:list' %}" class="mb-btn mb-btn--ghost">Annuler</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
