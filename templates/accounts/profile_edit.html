@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+
+{% block title %}Modifier mon profil — {{ APP_NAME }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-4 py-4" style="max-width: 820px;">
+
+    {# ---------- EDITORIAL HEADER ---------- #}
+    <header class="mb-2">
+        <span class="section-label section-label--accent">Espace personnel</span>
+        <h1 style="font-family:'Fraunces',serif; font-weight:500; font-size:2.1rem; letter-spacing:-0.01em; margin:.25rem 0 .1rem;">
+            Modifier mon profil
+        </h1>
+        <p style="font-family:'Fraunces',serif; font-style:italic; color:var(--graphite); margin:0;">
+            Mettre à jour mes informations personnelles.
+        </p>
+    </header>
+    <hr class="rule mb-4">
+
+    <div class="surface" style="padding:32px 36px;">
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            {% for field in form %}
+            <div class="mb-3">
+                <label class="form-label" style="font-size:.72rem; text-transform:uppercase; letter-spacing:.1em; color:var(--graphite);">{{ field.label }}</label>
+                {{ field }}
+                {% if field.errors %}<div class="text-danger small mt-1">{{ field.errors.0 }}</div>{% endif %}
+            </div>
+            {% endfor %}
+
+            <hr class="rule rule--soft my-4">
+
+            <div class="d-flex gap-2 justify-content-end">
+                <a href="{% url 'accounts:profile' %}" class="btn btn--ghost">Annuler</a>
+                <button type="submit" class="btn btn--primary">Enregistrer les modifications</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

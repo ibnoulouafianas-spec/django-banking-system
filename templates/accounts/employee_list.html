@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+
+{% block title %}Comptes employés — {{ APP_NAME }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-4 py-4" style="max-width: 1320px;">
+
+    {# ---------- EDITORIAL HEADER ---------- #}
+    <header class="d-flex justify-content-between align-items-end flex-wrap gap-3 mb-2">
+        <div>
+            <span class="section-label section-label--accent">Administration</span>
+            <h1 style="font-family:'Fraunces',serif; font-weight:500; font-size:2.2rem; letter-spacing:-0.01em; margin:.25rem 0 .1rem;">
+                Comptes employés
+            </h1>
+            <p style="font-family:'Fraunces',serif; font-style:italic; color:var(--graphite); margin:0 0 .35rem;">
+                Gérer les comptes utilisateurs des collaborateurs de la Maison.
+            </p>
+            <span class="tag tag--neutral">{{ employees|length }} compte{{ employees|length|pluralize:"s" }}</span>
+        </div>
+        <a href="{% url 'accounts:employee_add' %}" class="btn btn--primary">+ Ajouter un employé</a>
+    </header>
+    <hr class="rule mb-4">
+
+    <div class="surface surface--flush">
+        <table class="data-table mb-0">
+            <thead>
+                <tr>
+                    <th>Identifiant</th>
+                    <th>Nom complet</th>
+                    <th>Email</th>
+                    <th>Rôle</th>
+                    <th>Statut</th>
+                    <th style="text-align:right;">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for emp in employees %}
+                <tr>
+                    <td><code style="font-family:'JetBrains Mono',monospace; font-size:.82rem;">{{ emp.username }}</code></td>
+                    <td style="font-family:'Fraunces',serif; font-weight:500;">{{ emp.get_full_name|default:"—" }}</td>
+                    <td style="font-size:.85rem;">{{ emp.email }}</td>
+                    <td><span class="tag tag--accent">{{ emp.get_role_display }}</span></td>
+                    <td>
+                        {% if emp.is_active %}<span class="tag tag--positive">Actif</span>
+                        {% else %}<span class="tag tag--negative">Inactif</span>{% endif %}
+                    </td>
+                    <td style="text-align:right;">
+                        {% if emp.is_active %}
+                        <form method="post" action="{% url 'accounts:employee_deactivate' emp.pk %}" style="display:inline;">{% csrf_token %}
+                            <button type="submit" style="font-family:'Onest',sans-serif; font-size:.78rem; color:var(--negative); background:transparent; border:none; border-bottom:1px solid var(--negative); padding:0 0 1px; cursor:pointer;">Désactiver</button>
+                        </form>
+                        {% else %}
+                        <form method="post" action="{% url 'accounts:employee_activate' emp.pk %}" style="display:inline;">{% csrf_token %}
+                            <button type="submit" style="font-family:'Onest',sans-serif; font-size:.78rem; color:var(--positive); background:transparent; border:none; border-bottom:1px solid var(--positive); padding:0 0 1px; cursor:pointer;">Réactiver</button>
+                        </form>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6">
+                        <div class="empty-state">
+                            <span class="section-label">Collaborateurs</span>
+                            <p class="empty-state__title">Aucun compte employé</p>
+                            <p class="empty-state__body">Créez un premier compte pour donner l'accès à un collaborateur.</p>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

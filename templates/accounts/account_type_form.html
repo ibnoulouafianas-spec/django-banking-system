@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if form.instance.pk %}Modifier{% else %}Nouveau{% endif %} type de compte — {{ APP_NAME }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-4 py-4" style="max-width: 880px;">
+
+    {# ---------- EDITORIAL HEADER ---------- #}
+    <header class="mb-2">
+        <span class="section-label section-label--accent">{% if form.instance.pk %}Édition{% else %}Création{% endif %}</span>
+        <h1 style="font-family:'Fraunces',serif; font-weight:500; font-size:2.1rem; letter-spacing:-0.01em; margin:.25rem 0 .1rem;">
+            {% if form.instance.pk %}Modifier le type{% else %}Nouveau type de compte{% endif %}
+        </h1>
+        <p style="font-family:'Fraunces',serif; font-style:italic; color:var(--graphite); margin:0;">
+            Paramétrer une typologie du référentiel.
+        </p>
+    </header>
+    <hr class="rule mb-4">
+
+    <div class="surface" style="padding:30px 32px;">
+        <form method="post">
+            {% csrf_token %}
+            <div class="row g-3">
+                {% for field in form %}
+                <div class="col-md-6">
+                    <label class="form-label" style="font-size:.72rem; text-transform:uppercase; letter-spacing:.1em; color:var(--graphite);">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.errors %}<div class="text-danger small mt-1">{{ field.errors.0 }}</div>{% endif %}
+                </div>
+                {% endfor %}
+            </div>
+
+            <hr class="rule rule--soft my-4">
+
+            <div class="d-flex gap-2 justify-content-end">
+                <a href="{% url 'bank_accounts:account_types' %}" class="btn btn--ghost">Annuler</a>
+                <button type="submit" class="btn btn--primary">Enregistrer</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,196 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Compte {{ account.account_number }} — {{ APP_NAME }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-4 py-4" style="max-width: 1400px;">
+
+    {# ---------- EDITORIAL HEADER ---------- #}
+    <header class="d-flex justify-content-between align-items-end flex-wrap gap-3 mb-2">
+        <div>
+            <span class="section-label section-label--accent">Compte bancaire</span>
+            <h1 style="font-family:'Fraunces',serif; font-weight:500; font-size:2.2rem; letter-spacing:-0.01em; margin:.25rem 0 .1rem;">
+                <code style="font-family:'JetBrains Mono',monospace; font-size:1.6rem; font-weight:400;">{{ account.account_number }}</code>
+            </h1>
+            <p style="font-family:'Fraunces',serif; font-style:italic; color:var(--graphite); margin:0;">
+                Titulaire : <a href="{% url 'customers:detail' account.customer.pk %}" style="color:var(--graphite); font-style:normal; border-bottom:1px solid var(--rule); text-decoration:none;">{{ account.customer.full_name }}</a>
+            </p>
+        </div>
+        <div class="d-flex gap-2 flex-wrap">
+            {% if account.status == 'active' %}
+            <form method="post" action="{% url 'bank_accounts:suspend' account.pk %}" style="display:inline;">
+                {% csrf_token %}
+                <button type="submit" class="btn btn--ghost">Suspendre</button>
+            </form>
+            <form method="post" action="{% url 'bank_accounts:close' account.pk %}" onsubmit="return confirm('Confirmer la clôture du compte ?')" style="display:inline;">
+                {% csrf_token %}
+                <button type="submit" class="btn btn--outline" style="color:var(--negative); border-color:var(--negative);">Clôturer</button>
+            </form>
+            {% elif account.status == 'suspended' %}
+            <form method="post" action="{% url 'bank_accounts:activate' account.pk %}" style="display:inline;">
+                {% csrf_token %}
+                <button type="submit" class="btn btn--outline">Réactiver</button>
+            </form>
+            <form method="post" action="{% url 'bank_accounts:delete' account.pk %}" onsubmit="return confirm('Suppression définitive : l\'historique sera perdu. Continuer ?')" style="display:inline;">
+                {% csrf_token %}
+                <button type="submit" class="btn btn--outline" style="color:var(--negative); border-color:var(--negative);">Supprimer</button>
+            </form>
+            {% endif %}
+            <a href="{% url 'transactions:deposit' %}" class="btn btn--primary">+ Dépôt</a>
+        </div>
+    </header>
+    <hr class="rule mb-4">
+
+    {# ---------- STAT BAND ---------- #}
+    <div class="surface mb-4" style="padding:36px 40px;">
+        <div class="row g-4 align-items-end">
+            <div class="col-md-6">
+                <span class="section-label d-block mb-2">Solde courant</span>
+                <div class="figure figure--xl figure--currency" style="display:flex; align-items:baseline; gap:.6rem;">
+                    <span style="font-family:'Fraunces',serif; font-weight:400; letter-spacing:-.02em; line-height:1; font-size:3.4rem;">{{ account.formatted_balance }}</span>
+                </div>
+                <p style="font-family:'Fraunces',serif; font-style:italic; color:var(--smoke); margin:.5rem 0 0;">
+                    Devise : {{ account.currency }}
+                </p>
+            </div>
+            <div class="col-md-2">
+                <span class="section-label d-block mb-2">Statut</span>
+                {% if account.status == 'active' %}
+                    <span class="tag tag--positive" style="font-size:.85rem; padding:.4rem 1rem;">{{ account.get_status_display }}</span>
+                {% elif account.status == 'suspended' %}
+                    <span class="tag tag--caution" style="font-size:.85rem; padding:.4rem 1rem;">{{ account.get_status_display }}</span>
+                {% elif account.status == 'closed' %}
+                    <span class="tag tag--negative" style="font-size:.85rem; padding:.4rem 1rem;">{{ account.get_status_display }}</span>
+                {% else %}
+                    <span class="tag tag--neutral" style="font-size:.85rem; padding:.4rem 1rem;">{{ account.get_status_display }}</span>
+                {% endif %}
+            </div>
+            <div class="col-md-2">
+                <span class="section-label d-block mb-2">Découvert</span>
+                <div style="font-family:'Fraunces',serif; font-size:1.05rem;">{{ account.overdraft_limit|floatformat:2 }} <span style="font-family:'Onest',sans-serif; font-size:.8rem; color:var(--smoke);">{{ account.currency }}</span></div>
+            </div>
+            <div class="col-md-2">
+                <span class="section-label d-block mb-2">Ouvert le</span>
+                <div style="font-family:'JetBrains Mono',monospace; font-size:.88rem;">{{ account.opening_date|date:"d/m/Y" }}</div>
+                <div style="font-family:'JetBrains Mono',monospace; font-size:.78rem; color:var(--smoke);">{{ account.opening_date|date:"H:i" }}</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4 mb-4">
+        {# ---------- LEFT — ACCOUNT METADATA ---------- #}
+        <div class="col-md-8">
+            <section>
+                <span class="section-label d-block mb-2">Détails du compte</span>
+                <hr class="rule rule--soft mb-3">
+                <div class="surface" style="padding:24px 28px;">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <span class="section-label d-block">Numéro de compte</span>
+                            <div style="font-family:'JetBrains Mono',monospace; font-size:.95rem;">{{ account.account_number }}</div>
+                        </div>
+                        <div class="col-md-6">
+                            <span class="section-label d-block">IBAN</span>
+                            <div style="font-family:'JetBrains Mono',monospace; font-size:.85rem; word-break:break-all;">{{ account.iban }}</div>
+                        </div>
+                        <div class="col-md-6">
+                            <span class="section-label d-block">Type de compte</span>
+                            <div style="font-family:'Fraunces',serif; font-size:1rem;">{{ account.account_type.name }}</div>
+                        </div>
+                        <div class="col-md-6">
+                            <span class="section-label d-block">Devise</span>
+                            <div style="font-family:'Fraunces',serif; font-size:1rem;">{{ account.currency }}</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        {# ---------- RIGHT — ACCOUNT HOLDER ---------- #}
+        <div class="col-md-4">
+            <section>
+                <span class="section-label d-block mb-2">Titulaire</span>
+                <hr class="rule rule--soft mb-3">
+                <div class="surface" style="padding:24px;">
+                    <div class="d-flex align-items-center mb-3" style="gap:.85rem;">
+                        {% if account.customer.profile_picture %}
+                        <img src="{{ account.customer.profile_picture.url }}" alt="" style="width:56px; height:56px; border-radius:6px; object-fit:cover;">
+                        {% else %}
+                        <div style="width:56px; height:56px; border-radius:6px; background:var(--cream); display:flex; align-items:center; justify-content:center; font-family:'Fraunces',serif; font-size:1.4rem;">{{ account.customer.full_name|first|upper }}</div>
+                        {% endif %}
+                        <div>
+                            <a href="{% url 'customers:detail' account.customer.pk %}" style="font-family:'Fraunces',serif; font-weight:500; font-size:1.05rem; color:var(--ink); text-decoration:none;">{{ account.customer.full_name }}</a>
+                            <div style="font-family:'JetBrains Mono',monospace; font-size:.78rem; color:var(--smoke);">{{ account.customer.cin }}</div>
+                        </div>
+                    </div>
+                    <hr class="rule rule--soft mb-2">
+                    <div style="font-family:'JetBrains Mono',monospace; font-size:.82rem; color:var(--graphite); margin-bottom:.2rem;">{{ account.customer.phone }}</div>
+                    <div style="font-size:.82rem; color:var(--graphite); word-break:break-all;">{{ account.customer.email }}</div>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    {# ---------- TRANSACTIONS ---------- #}
+    <section>
+        <div class="d-flex justify-content-between align-items-baseline mb-2">
+            <span class="section-label section-label--accent">Historique des opérations</span>
+            <a href="{% url 'transactions:list' %}" style="font-family:'Onest',sans-serif; font-size:.78rem; color:var(--accent); text-decoration:none; border-bottom:1px solid var(--accent); padding-bottom:1px;">Voir tout &rarr;</a>
+        </div>
+        <hr class="rule mb-3">
+        <div class="surface surface--flush">
+            <table class="data-table mb-0">
+                <thead>
+                    <tr>
+                        <th style="width:18%;">Identifiant</th>
+                        <th>Nature</th>
+                        <th class="num">Montant</th>
+                        <th>Direction</th>
+                        <th>Statut</th>
+                        <th>Traité par</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for t in transactions %}
+                    <tr>
+                        <td><a href="{% url 'transactions:detail' t.pk %}" style="font-family:'JetBrains Mono',monospace; font-size:.78rem; color:var(--ink); text-decoration:none; border-bottom:1px solid var(--rule);">{{ t.transaction_id|truncatechars:18 }}</a></td>
+                        <td>
+                            {% if t.transaction_type == 'deposit' %}<span class="tag tag--positive">{{ t.get_transaction_type_display }}</span>
+                            {% elif t.transaction_type == 'withdrawal' %}<span class="tag tag--negative">{{ t.get_transaction_type_display }}</span>
+                            {% else %}<span class="tag tag--neutral">{{ t.get_transaction_type_display }}</span>{% endif %}
+                        </td>
+                        <td class="num" style="font-family:'Fraunces',serif; font-weight:500;">{{ t.amount|floatformat:2 }}</td>
+                        <td>
+                            {% if t.source_account == account %}
+                                <span style="color:var(--negative); font-family:'Onest',sans-serif; font-size:.78rem; letter-spacing:.05em; text-transform:uppercase;">&uarr; Sortie</span>
+                            {% elif t.destination_account == account %}
+                                <span style="color:var(--positive); font-family:'Onest',sans-serif; font-size:.78rem; letter-spacing:.05em; text-transform:uppercase;">&darr; Entrée</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if t.status == 'completed' %}<span class="tag tag--positive">{{ t.get_status_display }}</span>
+                            {% elif t.status == 'pending' %}<span class="tag tag--caution">{{ t.get_status_display }}</span>
+                            {% else %}<span class="tag tag--negative">{{ t.get_status_display }}</span>{% endif %}
+                        </td>
+                        <td style="font-size:.82rem;">{% if t.processed_by %}{{ t.processed_by.get_full_name|default:t.processed_by.username }}{% else %}<em style="color:var(--smoke);">Système</em>{% endif %}</td>
+                        <td style="font-family:'JetBrains Mono',monospace; font-size:.78rem; color:var(--smoke);">{{ t.created_at|date:"d/m/Y H:i" }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7">
+                            <div class="empty-state" style="padding:32px 16px;">
+                                <span class="section-label">Opérations</span>
+                                <p class="empty-state__title">Aucun mouvement</p>
+                                <p class="empty-state__body">Aucune opération n'a encore été enregistrée sur ce compte.</p>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>
+{% endblock %}

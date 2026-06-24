@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Nouveau compte — {{ APP_NAME }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-4 py-4" style="max-width: 920px;">
+
+    {# ---------- EDITORIAL HEADER ---------- #}
+    <header class="mb-2">
+        <span class="section-label section-label--accent">Ouverture de compte</span>
+        <h1 style="font-family:'Fraunces',serif; font-weight:500; font-size:2.2rem; letter-spacing:-0.01em; margin:.25rem 0 .1rem;">
+            Ouvrir un nouveau compte
+        </h1>
+        <p style="font-family:'Fraunces',serif; font-style:italic; color:var(--graphite); margin:0;">
+            Configurer un nouveau compte bancaire au nom d'un client.
+        </p>
+    </header>
+    <hr class="rule mb-4">
+
+    <form method="post" novalidate>
+        {% csrf_token %}
+        {% if form.non_field_errors %}
+        <div class="surface mb-4" style="padding:14px 18px; border-color:var(--negative); background:var(--negative-soft);">
+            {{ form.non_field_errors.0 }}
+        </div>
+        {% endif %}
+
+        {# ---------- I. TITULAIRE & TYPE ---------- #}
+        <section class="mb-4">
+            <div class="d-flex justify-content-between align-items-baseline mb-2">
+                <span class="section-label">Titulaire & type</span>
+                <span style="font-family:'Fraunces',serif; font-style:italic; font-size:.85rem; color:var(--mist);">I.</span>
+            </div>
+            <hr class="rule rule--soft mb-3">
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label" style="font-size:.72rem; text-transform:uppercase; letter-spacing:.1em; color:var(--graphite);">Client *</label>
+                    {{ form.customer }}
+                    {% if form.customer.errors %}<div class="text-danger small mt-1">{{ form.customer.errors.0 }}</div>{% endif %}
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" style="font-size:.72rem; text-transform:uppercase; letter-spacing:.1em; color:var(--graphite);">Type de compte *</label>
+                    {{ form.account_type }}
+                    {% if form.account_type.errors %}<div class="text-danger small mt-1">{{ form.account_type.errors.0 }}</div>{% endif %}
+                </div>
+            </div>
+        </section>
+
+        {# ---------- II. PARAMÈTRES FINANCIERS ---------- #}
+        <section class="mb-4">
+            <div class="d-flex justify-content-between align-items-baseline mb-2">
+                <span class="section-label">Paramètres financiers</span>
+                <span style="font-family:'Fraunces',serif; font-style:italic; font-size:.85rem; color:var(--mist);">II.</span>
+            </div>
+            <hr class="rule rule--soft mb-3">
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label class="form-label" style="font-size:.72rem; text-transform:uppercase; letter-spacing:.1em; color:var(--graphite);">Devise *</label>
+                    {{ form.currency }}
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" style="font-size:.72rem; text-transform:uppercase; letter-spacing:.1em; color:var(--graphite);">Dépôt initial</label>
+                    {{ form.initial_deposit }}
+                    {% if form.initial_deposit.errors %}<div class="text-danger small mt-1">{{ form.initial_deposit.errors.0 }}</div>{% endif %}
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" style="font-size:.72rem; text-transform:uppercase; letter-spacing:.1em; color:var(--graphite);">Découvert autorisé</label>
+                    {{ form.overdraft_limit }}
+                </div>
+            </div>
+        </section>
+
+        {# ---------- III. NOTES ---------- #}
+        <section class="mb-4">
+            <div class="d-flex justify-content-between align-items-baseline mb-2">
+                <span class="section-label">Notes</span>
+                <span style="font-family:'Fraunces',serif; font-style:italic; font-size:.85rem; color:var(--mist);">III.</span>
+            </div>
+            <hr class="rule rule--soft mb-3">
+            {{ form.notes }}
+        </section>
+
+        <hr class="rule mb-3">
+
+        {# ---------- ACTIONS ---------- #}
+        <div class="d-flex gap-2 justify-content-end">
+            <a href="{% url 'bank_accounts:list' %}" class="btn btn--ghost">Annuler</a>
+            <button type="submit" class="btn btn--primary">Ouvrir le compte</button>
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const urlParams = new URLSearchParams(window.location.search);
+    const customerId = urlParams.get('customer');
+    if (customerId) {
+        const sel = document.getElementById('customer-select') || document.getElementById('id_customer');
+        if (sel) sel.value = customerId;
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+
+{% block title %}Nouveau compte employé — {{ APP_NAME }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-4 py-4" style="max-width: 720px;">
+
+    {# ---------- EDITORIAL HEADER ---------- #}
+    <header class="mb-2">
+        <span class="section-label section-label--accent">Administration</span>
+        <h1 style="font-family:'Fraunces',serif; font-weight:500; font-size:2.2rem; letter-spacing:-0.01em; margin:.25rem 0 .1rem;">
+            Créer un compte employé
+        </h1>
+        <p style="font-family:'Fraunces',serif; font-style:italic; color:var(--graphite); margin:0;">
+            Inscrire un nouveau collaborateur au système d'accès de la Maison.
+        </p>
+    </header>
+    <hr class="rule mb-4">
+
+    <div class="surface" style="padding:32px 36px;">
+        <form method="post">
+            {% csrf_token %}
+            {% for field in form %}
+            <div class="mb-3">
+                <label class="form-label" style="font-size:.72rem; text-transform:uppercase; letter-spacing:.1em; color:var(--graphite);">{{ field.label }}</label>
+                {{ field }}
+                {% if field.errors %}<div class="text-danger small mt-1">{{ field.errors.0 }}</div>{% endif %}
+                {% if field.help_text %}<div style="font-family:'Onest',sans-serif; font-size:.75rem; color:var(--smoke); margin-top:.35rem;">{{ field.help_text|safe }}</div>{% endif %}
+            </div>
+            {% endfor %}
+
+            <hr class="rule rule--soft my-4">
+
+            <div class="d-flex gap-2 justify-content-end">
+                <a href="{% url 'accounts:employee_list' %}" class="btn btn--ghost">Annuler</a>
+                <button type="submit" class="btn btn--primary">Créer le compte</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

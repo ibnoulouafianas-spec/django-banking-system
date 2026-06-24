@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+
+{% block title %}Mon profil — {{ APP_NAME }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-4 py-4" style="max-width: 1200px;">
+
+    {# ---------- EDITORIAL HEADER ---------- #}
+    <header class="mb-2">
+        <span class="section-label section-label--accent">Espace personnel</span>
+        <h1 style="font-family:'Fraunces',serif; font-weight:500; font-size:2.4rem; letter-spacing:-0.01em; margin:.25rem 0 .1rem;">
+            Mon profil
+        </h1>
+        <p style="font-family:'Fraunces',serif; font-style:italic; color:var(--graphite); margin:0;">
+            Consulter et mettre à jour mes informations personnelles.
+        </p>
+    </header>
+    <hr class="rule mb-4">
+
+    <div class="row g-4">
+        {# ---------- LEFT — IDENTITY ---------- #}
+        <div class="col-md-4">
+            <div class="surface" style="padding:32px 28px; text-align:center;">
+                {% if user.profile_picture %}
+                <img src="{{ user.profile_picture.url }}" alt="" style="width:150px; height:150px; border-radius:8px; object-fit:cover; border:1px solid var(--rule); margin-bottom:1rem;">
+                {% else %}
+                <div style="width:150px; height:150px; border-radius:8px; background:var(--cream); display:flex; align-items:center; justify-content:center; font-family:'Fraunces',serif; font-size:3.6rem; color:var(--ink); margin:0 auto 1rem; border:1px solid var(--rule);">
+                    {{ user.first_name|first|upper }}{{ user.last_name|first|upper }}
+                </div>
+                {% endif %}
+                <h3 style="font-family:'Fraunces',serif; font-weight:500; font-size:1.5rem; margin:.4rem 0;">{{ user.get_full_name|default:user.username }}</h3>
+                <span class="tag tag--accent">{{ user.get_role_display }}</span>
+
+                <hr class="rule rule--soft my-3">
+
+                <a href="{% url 'accounts:profile_edit' %}" class="btn btn--outline w-100 mb-2">Modifier le profil</a>
+                <a href="{% url 'accounts:password_change' %}" class="btn btn--ghost w-100">Changer le mot de passe</a>
+            </div>
+        </div>
+
+        {# ---------- RIGHT — ACCOUNT INFO ---------- #}
+        <div class="col-md-8">
+            <section>
+                <span class="section-label d-block mb-2">Informations du compte</span>
+                <hr class="rule rule--soft mb-3">
+                <div class="surface" style="padding:30px 32px;">
+                    <div class="row g-4">
+                        <div class="col-md-6">
+                            <span class="section-label d-block">Identifiant</span>
+                            <div style="font-family:'JetBrains Mono',monospace; font-size:.95rem;">{{ user.username }}</div>
+                        </div>
+                        <div class="col-md-6">
+                            <span class="section-label d-block">Email</span>
+                            <div style="font-family:'Onest',sans-serif; font-size:.92rem; word-break:break-all;">{{ user.email }}</div>
+                        </div>
+                        <div class="col-md-6">
+                            <span class="section-label d-block">Prénom</span>
+                            <div style="font-family:'Fraunces',serif; font-size:1.05rem;">{{ user.first_name|default:"—" }}</div>
+                        </div>
+                        <div class="col-md-6">
+                            <span class="section-label d-block">Nom</span>
+                            <div style="font-family:'Fraunces',serif; font-size:1.05rem;">{{ user.last_name|default:"—" }}</div>
+                        </div>
+                        <div class="col-md-6">
+                            <span class="section-label d-block">Téléphone</span>
+                            <div style="font-family:'JetBrains Mono',monospace; font-size:.9rem;">{{ user.phone|default:"—" }}</div>
+                        </div>
+                        <div class="col-md-6">
+                            <span class="section-label d-block">Rôle</span>
+                            <span class="tag tag--accent">{{ user.get_role_display }}</span>
+                        </div>
+
+                        <div class="col-12"><hr class="rule rule--soft my-0"></div>
+
+                        <div class="col-md-6">
+                            <span class="section-label d-block">Dernière connexion</span>
+                            <div style="font-family:'JetBrains Mono',monospace; font-size:.85rem; color:var(--graphite);">{{ user.last_login|date:"d/m/Y H:i"|default:"—" }}</div>
+                        </div>
+                        <div class="col-md-6">
+                            <span class="section-label d-block">Membre depuis</span>
+                            <div style="font-family:'JetBrains Mono',monospace; font-size:.85rem; color:var(--graphite);">{{ user.date_joined|date:"d/m/Y H:i" }}</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+</div>
+{% endblock %}
