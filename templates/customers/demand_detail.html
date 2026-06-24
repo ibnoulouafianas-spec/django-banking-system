@@ -1,0 +1,122 @@
+{% extends 'base.html' %}
+
+{% block title %}Demande — {{ demand.title }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-4 py-4" style="max-width: 1120px;">
+
+    {# ---------- BACK LINK ---------- #}
+    <div class="mb-3">
+        <a href="{% url 'customers:demand_list' %}" style="font-family:'Onest',sans-serif; font-size:.82rem; color:var(--graphite); text-decoration:none; border-bottom:1px solid var(--rule); padding-bottom:1px;">
+            &larr; Retour aux demandes
+        </a>
+    </div>
+
+    {# ---------- EDITORIAL HEADER ---------- #}
+    <header class="d-flex justify-content-between align-items-end flex-wrap gap-3 mb-2">
+        <div>
+            <span class="section-label section-label--accent">{{ demand.get_demand_type_display }}</span>
+            <h1 style="font-family:'Fraunces',serif; font-weight:500; font-size:2.2rem; letter-spacing:-0.01em; margin:.25rem 0 .1rem;">
+                {{ demand.title }}
+            </h1>
+            <p style="font-family:'Fraunces',serif; font-style:italic; color:var(--graphite); margin:0;">
+                Créée le {{ demand.created_at|date:"d F Y" }} à {{ demand.created_at|date:"H:i" }}.
+            </p>
+        </div>
+        <div>
+            {% if demand.status == 'approved' %}
+                <span class="tag tag--positive" style="font-size:.85rem; padding:.4rem 1rem;">{{ demand.get_status_display }}</span>
+            {% elif demand.status == 'pending' %}
+                <span class="tag tag--caution" style="font-size:.85rem; padding:.4rem 1rem;">{{ demand.get_status_display }}</span>
+            {% else %}
+                <span class="tag tag--negative" style="font-size:.85rem; padding:.4rem 1rem;">{{ demand.get_status_display }}</span>
+            {% endif %}
+        </div>
+    </header>
+    <hr class="rule mb-4">
+
+    <div class="row g-4">
+        {# ---------- LEFT — DEMAND BODY ---------- #}
+        <div class="col-lg-8">
+            <section>
+                <span class="section-label d-block mb-2">Description de la demande</span>
+                <hr class="rule rule--soft mb-3">
+                <div class="surface" style="padding:28px 30px;">
+                    <p style="font-family:'Fraunces',serif; font-size:1.05rem; line-height:1.65; white-space:pre-wrap; margin:0; min-height:120px;">{{ demand.description }}</p>
+                </div>
+
+                <div class="row mt-3" style="font-family:'Onest',sans-serif; font-size:.82rem; color:var(--smoke);">
+                    <div class="col-6">
+                        <span class="section-label d-block">Créée le</span>
+                        <span style="font-family:'JetBrains Mono',monospace; color:var(--graphite);">{{ demand.created_at|date:"d/m/Y H:i" }}</span>
+                    </div>
+                    <div class="col-6 text-end">
+                        <span class="section-label d-block">Modifiée le</span>
+                        <span style="font-family:'JetBrains Mono',monospace; color:var(--graphite);">{{ demand.updated_at|date:"d/m/Y H:i" }}</span>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        {# ---------- RIGHT — CLIENT INFO & ACTIONS ---------- #}
+        <div class="col-lg-4">
+            {% if user.role != 'customer' %}
+            <section class="mb-4">
+                <span class="section-label d-block mb-2">Informations client</span>
+                <hr class="rule rule--soft mb-3">
+                <div class="surface" style="padding:22px 24px;">
+                    <h6 style="font-family:'Fraunces',serif; font-weight:500; font-size:1.1rem; margin:0 0 .25rem;">{{ demand.customer.full_name }}</h6>
+                    <p style="font-family:'JetBrains Mono',monospace; font-size:.78rem; color:var(--smoke); margin-bottom:1rem;">CIN: {{ demand.customer.cin }}</p>
+                    <a href="{% url 'customers:detail' demand.customer.pk %}" class="btn btn--outline w-100" style="text-align:center;">Voir la fiche client</a>
+                </div>
+            </section>
+            {% endif %}
+
+            <section>
+                <span class="section-label d-block mb-2">Traitement</span>
+                <hr class="rule rule--soft mb-3">
+                <div class="surface" style="padding:22px 24px;">
+                    {% if demand.status == 'pending' %}
+                        {% if user.role != 'customer' %}
+                            <p style="font-family:'Fraunces',serif; font-style:italic; font-size:.9rem; color:var(--graphite); margin-bottom:1rem;">
+                                Veuillez statuer sur cette demande.
+                            </p>
+                            <form method="post" action="{% url 'customers:demand_status_update' demand.pk %}" class="mb-2">
+                                {% csrf_token %}
+                                <input type="hidden" name="action" value="approve">
+                                <button type="submit" class="btn btn--primary w-100">Approuver</button>
+                            </form>
+                            <form method="post" action="{% url 'customers:demand_status_update' demand.pk %}">
+                                {% csrf_token %}
+                                <input type="hidden" name="action" value="reject">
+                                <button type="submit" class="btn btn--outline w-100" style="color:var(--negative); border-color:var(--negative);">Rejeter</button>
+                            </form>
+                        {% else %}
+                            <div class="text-center">
+                                <span class="tag tag--caution mb-2 d-inline-block">En cours d'examen</span>
+                                <p style="font-family:'Fraunces',serif; font-style:italic; font-size:.9rem; color:var(--graphite); margin:.75rem 0 0;">
+                                    Votre demande est en cours d'examen par nos services.
+                                </p>
+                            </div>
+                        {% endif %}
+                    {% else %}
+                        <div class="text-center">
+                            {% if demand.status == 'approved' %}
+                                <span class="tag tag--positive mb-2 d-inline-block">Demande approuvée</span>
+                                <p style="font-family:'Fraunces',serif; font-style:italic; font-size:.9rem; color:var(--graphite); margin:.75rem 0 0;">
+                                    Cette demande a été validée avec succès.
+                                </p>
+                            {% else %}
+                                <span class="tag tag--negative mb-2 d-inline-block">Demande rejetée</span>
+                                <p style="font-family:'Fraunces',serif; font-style:italic; font-size:.9rem; color:var(--graphite); margin:.75rem 0 0;">
+                                    Cette demande n'a pas été retenue.
+                                </p>
+                            {% endif %}
+                        </div>
+                    {% endif %}
+                </div>
+            </section>
+        </div>
+    </div>
+</div>
+{% endblock %}

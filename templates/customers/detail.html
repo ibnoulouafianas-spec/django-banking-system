@@ -1,0 +1,276 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ customer.full_name }} — {{ APP_NAME }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-4 py-4" style="max-width: 1400px;">
+
+    {# ---------- EDITORIAL HEADER ---------- #}
+    <header class="d-flex justify-content-between align-items-end flex-wrap gap-3 mb-2">
+        <div>
+            <span class="section-label section-label--accent">Fiche client</span>
+            <h1 style="font-family:'Fraunces',serif; font-weight:500; font-size:2.4rem; letter-spacing:-0.01em; margin:.25rem 0 .1rem;">
+                {{ customer.full_name }}{% if customer.is_vip %} <span style="color:var(--accent); font-size:1.6rem; vertical-align:middle;">★</span>{% endif %}
+            </h1>
+            <p style="font-family:'Fraunces',serif; font-style:italic; color:var(--graphite); margin:0;">
+                Client n° <span style="font-family:'JetBrains Mono',monospace; font-style:normal;">{{ customer.cin }}</span> — inscrit le {{ customer.registration_date|date:"d F Y" }}.
+            </p>
+        </div>
+        <div class="d-flex gap-2 flex-wrap">
+            <a href="{% url 'customers:edit' customer.pk %}" class="btn btn--outline">Modifier</a>
+            {% if customer.is_active %}
+            <form method="post" action="{% url 'customers:deactivate' customer.pk %}" style="display:inline;">
+                {% csrf_token %}
+                <button type="submit" class="btn btn--ghost">Désactiver</button>
+            </form>
+            {% else %}
+            <form method="post" action="{% url 'customers:activate' customer.pk %}" style="display:inline;">
+                {% csrf_token %}
+                <button type="submit" class="btn btn--outline">Réactiver</button>
+            </form>
+            {% endif %}
+            <a href="{% url 'bank_accounts:add' %}?customer={{ customer.pk }}" class="btn btn--primary">+ Nouveau compte</a>
+        </div>
+    </header>
+    <hr class="rule mb-4">
+
+    <div class="row g-4">
+        {# ---------- LEFT — IDENTITY COLUMN ---------- #}
+        <div class="col-xl-4">
+            <div class="surface" style="padding:32px 28px;">
+                <div class="text-center mb-3">
+                    {% if customer.profile_picture %}
+                    <img src="{{ customer.profile_picture.url }}" alt="" style="width:130px; height:130px; border-radius:8px; object-fit:cover; border:1px solid var(--rule);">
+                    {% else %}
+                    <div style="width:130px; height:130px; border-radius:8px; background:var(--cream); display:flex; align-items:center; justify-content:center; font-family:'Fraunces',serif; font-size:3.4rem; font-weight:400; color:var(--ink); margin:0 auto; border:1px solid var(--rule);">
+                        {{ customer.full_name|first|upper }}
+                    </div>
+                    {% endif %}
+                </div>
+                <h3 style="font-family:'Fraunces',serif; font-weight:500; font-size:1.45rem; text-align:center; margin:.4rem 0 .5rem;">
+                    {{ customer.full_name }}
+                </h3>
+                <div class="text-center mb-3" style="display:flex; gap:.4rem; justify-content:center; flex-wrap:wrap;">
+                    {% if customer.is_active %}
+                        <span class="tag tag--positive">Actif</span>
+                    {% else %}
+                        <span class="tag tag--negative">Inactif</span>
+                    {% endif %}
+                    {% if customer.is_vip %}
+                        <span class="tag tag--accent">VIP {{ customer.get_vip_tier_display }}</span>
+                    {% endif %}
+                </div>
+
+                <hr class="rule rule--soft my-3">
+
+                <dl class="mb-0" style="font-family:'Onest',sans-serif; font-size:.88rem;">
+                    <div class="mb-2 d-flex justify-content-between gap-2">
+                        <dt style="font-family:'Onest',sans-serif; font-size:.72rem; text-transform:uppercase; letter-spacing:.1em; color:var(--smoke); font-weight:500; align-self:center;">CIN</dt>
+                        <dd class="mb-0" style="font-family:'JetBrains Mono',monospace; text-align:right;">{{ customer.cin }}</dd>
+                    </div>
+                    <div class="mb-2 d-flex justify-content-between gap-2">
+                        <dt style="font-family:'Onest',sans-serif; font-size:.72rem; text-transform:uppercase; letter-spacing:.1em; color:var(--smoke); font-weight:500; align-self:center;">Naissance</dt>
+                        <dd class="mb-0" style="text-align:right;">{{ customer.date_of_birth|date:"d/m/Y" }} <span style="color:var(--smoke);">({{ customer.age }} ans)</span></dd>
+                    </div>
+                    <div class="mb-2 d-flex justify-content-between gap-2">
+                        <dt style="font-family:'Onest',sans-serif; font-size:.72rem; text-transform:uppercase; letter-spacing:.1em; color:var(--smoke); font-weight:500; align-self:center;">Genre</dt>
+                        <dd class="mb-0" style="text-align:right;">{{ customer.get_gender_display }}</dd>
+                    </div>
+                    <div class="mb-2 d-flex justify-content-between gap-2">
+                        <dt style="font-family:'Onest',sans-serif; font-size:.72rem; text-transform:uppercase; letter-spacing:.1em; color:var(--smoke); font-weight:500; align-self:center;">Nationalité</dt>
+                        <dd class="mb-0" style="text-align:right;">{{ customer.nationality }}</dd>
+                    </div>
+                    <div class="mb-2 d-flex justify-content-between gap-2">
+                        <dt style="font-family:'Onest',sans-serif; font-size:.72rem; text-transform:uppercase; letter-spacing:.1em; color:var(--smoke); font-weight:500; align-self:center;">Profession</dt>
+                        <dd class="mb-0" style="font-style:italic; text-align:right;">{{ customer.profession|default:"—" }}</dd>
+                    </div>
+
+                    <hr class="rule rule--soft my-3">
+
+                    <div class="mb-2">
+                        <dt style="font-family:'Onest',sans-serif; font-size:.72rem; text-transform:uppercase; letter-spacing:.1em; color:var(--smoke); font-weight:500;">Téléphone</dt>
+                        <dd class="mb-0" style="font-family:'JetBrains Mono',monospace; font-size:.9rem;">{{ customer.phone }}</dd>
+                    </div>
+                    <div class="mb-2">
+                        <dt style="font-family:'Onest',sans-serif; font-size:.72rem; text-transform:uppercase; letter-spacing:.1em; color:var(--smoke); font-weight:500;">Email</dt>
+                        <dd class="mb-0" style="word-break:break-all; font-size:.85rem;">{{ customer.email }}</dd>
+                    </div>
+                    <div class="mb-2">
+                        <dt style="font-family:'Onest',sans-serif; font-size:.72rem; text-transform:uppercase; letter-spacing:.1em; color:var(--smoke); font-weight:500;">Adresse</dt>
+                        <dd class="mb-0" style="font-size:.85rem;">{{ customer.address }}</dd>
+                    </div>
+                </dl>
+
+                {% if customer.identity_document %}
+                <hr class="rule rule--soft my-3">
+                <a href="{{ customer.identity_document.url }}" target="_blank" class="btn btn--ghost w-100" style="text-align:center;">Consulter le document d'identité</a>
+                {% endif %}
+            </div>
+        </div>
+
+        {# ---------- RIGHT — ACCOUNTS / VIP / TRANSACTIONS ---------- #}
+        <div class="col-xl-8">
+
+            {# ---------- ACCOUNTS ---------- #}
+            <section class="mb-4">
+                <div class="d-flex justify-content-between align-items-baseline mb-2">
+                    <span class="section-label section-label--accent">Comptes bancaires · {{ customer.account_count }}</span>
+                    <a href="{% url 'bank_accounts:add' %}?customer={{ customer.pk }}" style="font-family:'Onest',sans-serif; font-size:.78rem; color:var(--accent); text-decoration:none; border-bottom:1px solid var(--accent); padding-bottom:1px;">+ Nouveau compte</a>
+                </div>
+                <hr class="rule mb-3">
+                <div class="surface surface--flush">
+                    <table class="data-table mb-0">
+                        <thead>
+                            <tr>
+                                <th style="width:28%;">Numéro</th>
+                                <th>Type</th>
+                                <th class="num">Solde</th>
+                                <th>Devise</th>
+                                <th>Statut</th>
+                                <th style="text-align:right;"></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for account in accounts %}
+                            <tr>
+                                <td><a href="{% url 'bank_accounts:detail' account.pk %}" style="font-family:'JetBrains Mono',monospace; font-size:.85rem; color:var(--ink); text-decoration:none; border-bottom:1px solid var(--rule);">{{ account.account_number }}</a></td>
+                                <td>{{ account.account_type.name }}</td>
+                                <td class="num" style="font-family:'Fraunces',serif; font-weight:500; font-size:1rem;">{{ account.formatted_balance }}</td>
+                                <td><span class="tag tag--neutral">{{ account.currency }}</span></td>
+                                <td>
+                                    {% if account.status == 'active' %}
+                                        <span class="tag tag--positive">{{ account.get_status_display }}</span>
+                                    {% elif account.status == 'suspended' %}
+                                        <span class="tag tag--caution">{{ account.get_status_display }}</span>
+                                    {% elif account.status == 'closed' %}
+                                        <span class="tag tag--negative">{{ account.get_status_display }}</span>
+                                    {% else %}
+                                        <span class="tag tag--neutral">{{ account.get_status_display }}</span>
+                                    {% endif %}
+                                </td>
+                                <td style="text-align:right;">
+                                    <a href="{% url 'bank_accounts:detail' account.pk %}" style="font-family:'Onest',sans-serif; font-size:.78rem; color:var(--accent); text-decoration:none; border-bottom:1px solid var(--accent); padding-bottom:1px;">Voir &rarr;</a>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="6">
+                                    <div class="empty-state" style="padding:32px 16px;">
+                                        <span class="section-label">Comptes</span>
+                                        <p class="empty-state__title">Aucun compte ouvert</p>
+                                        <p class="empty-state__body">Ce client ne possède aucun compte bancaire enregistré.</p>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            {# ---------- VIP PANEL (chef d'agence only) ---------- #}
+            {% if user.is_chef_agence %}
+            <section class="mb-4">
+                <div class="d-flex justify-content-between align-items-baseline mb-2">
+                    <span class="section-label section-label--accent">Relation VIP · réservé au chef d'agence</span>
+                    <span style="font-family:'Fraunces',serif; font-style:italic; font-size:.85rem; color:var(--mist);">privé</span>
+                </div>
+                <hr class="rule mb-3">
+                <div class="surface" style="padding:24px 26px; border-color: var(--accent-soft);">
+                    <form method="post" action="{% url 'customers:vip_update' customer.pk %}">
+                        {% csrf_token %}
+                        <div class="row g-3 align-items-end">
+                            <div class="col-md-3">
+                                <span class="section-label d-block mb-2">Statut VIP</span>
+                                <div class="d-flex align-items-center gap-2">
+                                    <input type="checkbox" name="is_vip" id="vipCheck" {% if customer.is_vip %}checked{% endif %} style="width:1.1rem; height:1.1rem;">
+                                    <label for="vipCheck" style="font-family:'Fraunces',serif; font-size:1rem;">Client VIP</label>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label" style="font-size:.72rem; text-transform:uppercase; letter-spacing:.1em; color:var(--graphite);">Niveau</label>
+                                <select name="vip_tier" class="form-select">
+                                    <option value="">—</option>
+                                    <option value="gold" {% if customer.vip_tier == 'gold' %}selected{% endif %}>Gold</option>
+                                    <option value="platinum" {% if customer.vip_tier == 'platinum' %}selected{% endif %}>Platinum</option>
+                                    <option value="diamond" {% if customer.vip_tier == 'diamond' %}selected{% endif %}>Diamond</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" style="font-size:.72rem; text-transform:uppercase; letter-spacing:.1em; color:var(--graphite);">Notes de la relation</label>
+                                <textarea name="vip_notes" class="form-control" rows="2">{{ customer.vip_notes }}</textarea>
+                            </div>
+                        </div>
+                        <div class="mt-3 text-end">
+                            <button class="btn btn--primary">Mettre à jour la relation VIP</button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+            {% endif %}
+
+            {# ---------- RECENT TRANSACTIONS ---------- #}
+            <section>
+                <div class="d-flex justify-content-between align-items-baseline mb-2">
+                    <span class="section-label section-label--accent">Opérations récentes</span>
+                    <span style="font-family:'Fraunces',serif; font-style:italic; font-size:.85rem; color:var(--mist);">{{ recent_transactions|length }} mouvement{{ recent_transactions|length|pluralize:"s" }}</span>
+                </div>
+                <hr class="rule mb-3">
+                <div class="surface surface--flush">
+                    <table class="data-table mb-0">
+                        <thead>
+                            <tr>
+                                <th style="width:22%;">Identifiant</th>
+                                <th>Nature</th>
+                                <th class="num">Montant</th>
+                                <th>Compte</th>
+                                <th>Statut</th>
+                                <th>Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for t in recent_transactions %}
+                            <tr>
+                                <td><code style="font-family:'JetBrains Mono',monospace; font-size:.78rem;">{{ t.transaction_id|truncatechars:18 }}</code></td>
+                                <td>
+                                    {% if t.transaction_type == 'deposit' %}
+                                        <span class="tag tag--positive">{{ t.get_transaction_type_display }}</span>
+                                    {% elif t.transaction_type == 'withdrawal' %}
+                                        <span class="tag tag--negative">{{ t.get_transaction_type_display }}</span>
+                                    {% else %}
+                                        <span class="tag tag--neutral">{{ t.get_transaction_type_display }}</span>
+                                    {% endif %}
+                                </td>
+                                <td class="num" style="font-family:'Fraunces',serif; font-weight:500;">{{ t.amount|floatformat:2 }}</td>
+                                <td><code style="font-family:'JetBrains Mono',monospace; font-size:.78rem;">{{ t.source_account.account_number|default:t.destination_account.account_number }}</code></td>
+                                <td>
+                                    {% if t.status == 'completed' %}
+                                        <span class="tag tag--positive">{{ t.get_status_display }}</span>
+                                    {% elif t.status == 'pending' %}
+                                        <span class="tag tag--caution">{{ t.get_status_display }}</span>
+                                    {% else %}
+                                        <span class="tag tag--negative">{{ t.get_status_display }}</span>
+                                    {% endif %}
+                                </td>
+                                <td style="font-family:'JetBrains Mono',monospace; font-size:.78rem; color:var(--smoke);">{{ t.created_at|date:"d/m/Y H:i" }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="6">
+                                    <div class="empty-state" style="padding:32px 16px;">
+                                        <span class="section-label">Opérations</span>
+                                        <p class="empty-state__title">Aucune opération récente</p>
+                                        <p class="empty-state__body">Ce client n'a effectué aucune opération pour le moment.</p>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+    </div>
+</div>
+{% endblock %}

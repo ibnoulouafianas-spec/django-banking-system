@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% block title %}Supprimer le client — {{ APP_NAME }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-4 py-5" style="max-width: 640px;">
+
+    <header class="mb-2 text-center">
+        <span class="section-label section-label--accent">Action définitive</span>
+        <h1 style="font-family:'Fraunces',serif; font-weight:500; font-size:2rem; letter-spacing:-0.01em; margin:.4rem 0 .1rem;">
+            Supprimer un client
+        </h1>
+        <p style="font-family:'Fraunces',serif; font-style:italic; color:var(--graphite); margin:0;">
+            Cette opération est irréversible.
+        </p>
+    </header>
+    <hr class="rule mb-4">
+
+    <div class="surface" style="padding:36px 32px;">
+        <div class="text-center mb-3">
+            <span class="tag tag--negative">Suppression définitive</span>
+        </div>
+        <p style="font-family:'Fraunces',serif; font-size:1.1rem; text-align:center; line-height:1.55; margin-bottom:.4rem;">
+            Vous êtes sur le point de supprimer le client<br>
+            <strong>{{ customer.full_name }}</strong>
+        </p>
+        <p style="font-family:'Onest',sans-serif; font-size:.85rem; text-align:center; color:var(--smoke); margin-bottom:1.5rem;">
+            Toutes les données associées seront définitivement perdues.
+        </p>
+
+        <hr class="rule rule--soft mb-3">
+
+        <form method="post">
+            {% csrf_token %}
+            <div class="d-flex justify-content-center gap-2">
+                <a href="{% url 'customers:list' %}" class="btn btn--ghost">Annuler</a>
+                <button type="submit" class="btn btn--primary" style="background:var(--negative); border-color:var(--negative);">Confirmer la suppression</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

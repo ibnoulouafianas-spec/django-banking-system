@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}Nouvelle demande — {{ APP_NAME }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-4 py-4" style="max-width: 760px;">
+
+    {# ---------- EDITORIAL HEADER ---------- #}
+    <header class="mb-2">
+        <span class="section-label section-label--accent">Espace client</span>
+        <h1 style="font-family:'Fraunces',serif; font-weight:500; font-size:2.2rem; letter-spacing:-0.01em; margin:.25rem 0 .1rem;">
+            Soumettre une nouvelle demande
+        </h1>
+        <p style="font-family:'Fraunces',serif; font-style:italic; color:var(--graphite); margin:0;">
+            Précisez la nature et le contenu de votre demande — un conseiller la prendra en charge.
+        </p>
+    </header>
+    <hr class="rule mb-4">
+
+    <div class="surface" style="padding:32px 36px;">
+        <form method="post">
+            {% csrf_token %}
+            {{ form|crispy }}
+
+            <hr class="rule rule--soft my-4">
+
+            <div class="d-flex justify-content-end gap-2">
+                <a href="{% url 'customers:demand_list' %}" class="btn btn--ghost">Annuler</a>
+                <button type="submit" class="btn btn--primary">Soumettre la demande</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

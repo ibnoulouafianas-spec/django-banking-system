@@ -1,0 +1,101 @@
+{% extends 'base.html' %}
+
+{% block title %}Demandes — {{ APP_NAME }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-4 py-4" style="max-width: 1360px;">
+
+    {# ---------- EDITORIAL HEADER ---------- #}
+    <header class="d-flex justify-content-between align-items-end flex-wrap gap-3 mb-2">
+        <div>
+            <span class="section-label section-label--accent">
+                {% if user.role == 'customer' %}Espace client{% else %}Front-office{% endif %}
+            </span>
+            <h1 style="font-family:'Fraunces',serif; font-weight:500; font-size:2.4rem; letter-spacing:-0.01em; margin:.25rem 0 .1rem;">
+                {% if user.role == 'customer' %}Mes demandes{% else %}Demandes clients{% endif %}
+            </h1>
+            <p style="font-family:'Fraunces',serif; font-style:italic; color:var(--graphite); margin:0 0 .35rem;">
+                {% if user.role == 'customer' %}
+                Suivre l'état de mes demandes d'ouverture, de crédit ou de service.
+                {% else %}
+                Examiner et traiter les demandes adressées à la Maison.
+                {% endif %}
+            </p>
+            <span class="tag tag--neutral">{{ demands|length }} demande{{ demands|length|pluralize:"s" }}</span>
+        </div>
+        {% if user.role == 'customer' %}
+        <a href="{% url 'customers:demand_add' %}" class="btn btn--primary">+ Nouvelle demande</a>
+        {% endif %}
+    </header>
+    <hr class="rule mb-4">
+
+    {# ---------- FILTER PILLS (staff only) ---------- #}
+    {% if user.role != 'customer' %}
+    <div class="d-flex flex-wrap gap-2 align-items-center mb-3">
+        <span class="section-label me-2">Filtrer par statut</span>
+        <a href="{% url 'customers:demand_list' %}" class="{% if not status %}btn btn--primary{% else %}btn btn--ghost{% endif %}" style="padding:.35rem 1rem; font-size:.78rem;">Toutes</a>
+        <a href="{% url 'customers:demand_list' %}?status=pending" class="{% if status == 'pending' %}btn btn--primary{% else %}btn btn--ghost{% endif %}" style="padding:.35rem 1rem; font-size:.78rem;">En cours</a>
+        <a href="{% url 'customers:demand_list' %}?status=approved" class="{% if status == 'approved' %}btn btn--primary{% else %}btn btn--ghost{% endif %}" style="padding:.35rem 1rem; font-size:.78rem;">Approuvées</a>
+        <a href="{% url 'customers:demand_list' %}?status=rejected" class="{% if status == 'rejected' %}btn btn--primary{% else %}btn btn--ghost{% endif %}" style="padding:.35rem 1rem; font-size:.78rem;">Rejetées</a>
+    </div>
+    {% endif %}
+
+    {# ---------- DATA TABLE ---------- #}
+    <div class="surface surface--flush">
+        <table class="data-table mb-0">
+            <thead>
+                <tr>
+                    {% if user.role != 'customer' %}
+                    <th style="width:22%;">Client</th>
+                    {% endif %}
+                    <th>Type</th>
+                    <th>Titre</th>
+                    <th>Créée le</th>
+                    <th>Statut</th>
+                    <th style="text-align:right;"></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for d in demands %}
+                <tr>
+                    {% if user.role != 'customer' %}
+                    <td>
+                        <div style="font-family:'Fraunces',serif; font-weight:500;">{{ d.customer.full_name }}</div>
+                        <div style="font-family:'JetBrains Mono',monospace; font-size:.75rem; color:var(--smoke);">{{ d.customer.cin }}</div>
+                    </td>
+                    {% endif %}
+                    <td><span class="tag tag--neutral">{{ d.get_demand_type_display }}</span></td>
+                    <td>
+                        <div style="font-family:'Fraunces',serif; font-weight:500; font-size:1rem;">{{ d.title }}</div>
+                        <div style="font-style:italic; font-size:.78rem; color:var(--smoke); margin-top:2px;">{{ d.description|truncatechars:60 }}</div>
+                    </td>
+                    <td style="font-family:'JetBrains Mono',monospace; font-size:.78rem; color:var(--smoke);">{{ d.created_at|date:"d/m/Y H:i" }}</td>
+                    <td>
+                        {% if d.status == 'approved' %}
+                            <span class="tag tag--positive">{{ d.get_status_display }}</span>
+                        {% elif d.status == 'pending' %}
+                            <span class="tag tag--caution">{{ d.get_status_display }}</span>
+                        {% else %}
+                            <span class="tag tag--negative">{{ d.get_status_display }}</span>
+                        {% endif %}
+                    </td>
+                    <td style="text-align:right;">
+                        <a href="{% url 'customers:demand_detail' d.pk %}" style="font-family:'Onest',sans-serif; font-size:.78rem; color:var(--accent); text-decoration:none; border-bottom:1px solid var(--accent); padding-bottom:1px;">Consulter &rarr;</a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="{% if user.role != 'customer' %}6{% else %}5{% endif %}">
+                        <div class="empty-state">
+                            <span class="section-label">Demandes</span>
+                            <p class="empty-state__title">Aucune demande trouvée</p>
+                            <p class="empty-state__body">Aucune demande ne correspond à ces critères pour le moment.</p>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

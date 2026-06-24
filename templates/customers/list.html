@@ -1,0 +1,155 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Clients — {{ APP_NAME }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-4 py-4" style="max-width: 1400px;">
+
+    {# ---------- EDITORIAL HEADER ---------- #}
+    <header class="d-flex justify-content-between align-items-end flex-wrap gap-3 mb-2">
+        <div>
+            <span class="section-label section-label--accent">Registre clientèle</span>
+            <h1 style="font-family:'Fraunces',serif; font-weight:500; font-size:2.4rem; letter-spacing:-0.01em; margin:.25rem 0 .15rem;">
+                Clients
+            </h1>
+            <p style="font-family:'Fraunces',serif; font-style:italic; color:var(--graphite); margin:0 0 .35rem;">
+                Gérer le portefeuille de clientèle de la Maison.
+            </p>
+            <span class="tag tag--neutral">{{ paginator.count|default:customers|length }} client{{ paginator.count|default:customers|length|pluralize:"s" }}</span>
+        </div>
+        <a href="{% url 'customers:add' %}" class="btn btn--primary">+ Nouveau client</a>
+    </header>
+    <hr class="rule mb-4">
+
+    {# ---------- SEARCH BAR ---------- #}
+    <div class="surface surface--inset mb-4" style="padding:18px 22px;">
+        <form method="get" class="row g-2 align-items-center">
+            <div class="col-md-9">
+                {{ search_form.query }}
+            </div>
+            <div class="col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn--outline flex-fill">Rechercher</button>
+                <a href="{% url 'customers:list' %}" class="btn btn--ghost">Réinit.</a>
+            </div>
+        </form>
+    </div>
+
+    {# ---------- DATA TABLE ---------- #}
+    <div class="surface surface--flush">
+        <table class="data-table mb-0" style="width:100%;">
+            <thead>
+                <tr>
+                    <th style="width:24%;">Client</th>
+                    <th style="width:11%;">CIN</th>
+                    <th style="width:19%;">Contact</th>
+                    <th style="width:8%; text-align:center;">Comptes</th>
+                    <th style="width:10%;">Statut</th>
+                    <th style="width:12%;">Inscrit le</th>
+                    <th style="width:16%; text-align:right;">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for customer in customers %}
+                <tr>
+                    <td>
+                        <div class="d-flex align-items-center" style="gap:.75rem;">
+                            {% if customer.profile_picture %}
+                            <img src="{{ customer.profile_picture.url }}" alt="" style="width:38px; height:38px; border-radius:6px; object-fit:cover;">
+                            {% else %}
+                            <div style="width:38px; height:38px; border-radius:6px; background:var(--cream); display:flex; align-items:center; justify-content:center; font-family:'Fraunces',serif; font-size:1rem; color:var(--ink);">
+                                {{ customer.full_name|first|upper }}
+                            </div>
+                            {% endif %}
+                            <div>
+                                <a href="{% url 'customers:detail' customer.pk %}" style="font-family:'Fraunces',serif; font-weight:500; font-size:1.02rem; color:var(--ink); text-decoration:none;">
+                                    {{ customer.full_name }}{% if customer.is_vip %} <span style="color:var(--accent);" title="Client VIP">★</span>{% endif %}
+                                </a>
+                                <div style="font-family:'Fraunces',serif; font-style:italic; font-size:.82rem; color:var(--smoke); margin-top:1px;">
+                                    {{ customer.profession|default:"—" }}
+                                </div>
+                            </div>
+                        </div>
+                    </td>
+                    <td><code style="font-family:'JetBrains Mono',monospace; font-size:.82rem; letter-spacing:.04em;">{{ customer.cin }}</code></td>
+                    <td>
+                        <div style="font-size:.83rem; color:var(--graphite);">{{ customer.phone }}</div>
+                        <div style="font-size:.78rem; color:var(--smoke);">{{ customer.email }}</div>
+                    </td>
+                    <td style="text-align:center;">
+                        <span class="tag tag--neutral">{{ customer.account_count }}</span>
+                    </td>
+                    <td>
+                        {% if customer.is_active %}
+                            <span class="tag tag--positive">Actif</span>
+                        {% else %}
+                            <span class="tag tag--negative">Inactif</span>
+                        {% endif %}
+                        {% if customer.is_vip %}
+                        <span class="tag tag--accent" style="margin-top:3px; display:inline-block;">VIP {{ customer.get_vip_tier_display }}</span>
+                        {% endif %}
+                    </td>
+                    <td style="font-family:'JetBrains Mono',monospace; font-size:.8rem; color:var(--smoke);">{{ customer.registration_date|date:"d/m/Y" }}</td>
+                    <td style="text-align:right;">
+                        <div class="d-inline-flex" style="gap:.4rem;">
+                            <a href="{% url 'customers:detail' customer.pk %}" title="Consulter" style="font-family:'Onest',sans-serif; font-size:.78rem; color:var(--accent); text-decoration:none; border-bottom:1px solid var(--accent); padding-bottom:1px;">Voir</a>
+                            <a href="{% url 'customers:edit' customer.pk %}" title="Modifier" style="font-family:'Onest',sans-serif; font-size:.78rem; color:var(--graphite); text-decoration:none; border-bottom:1px solid var(--rule); padding-bottom:1px;">Éditer</a>
+                            <button type="button" title="Supprimer" data-bs-toggle="modal" data-bs-target="#deleteModal{{ customer.pk }}" style="font-family:'Onest',sans-serif; font-size:.78rem; color:var(--negative); background:transparent; border:none; border-bottom:1px solid var(--negative); padding:0 0 1px; cursor:pointer;">Suppr.</button>
+                        </div>
+
+                        <div class="modal fade" id="deleteModal{{ customer.pk }}" tabindex="-1">
+                            <div class="modal-dialog modal-dialog-centered">
+                                <div class="modal-content" style="border-radius:6px; border:1px solid var(--rule); background:var(--ivory);">
+                                    <div class="modal-header" style="border-bottom:1px solid var(--rule);">
+                                        <h5 class="modal-title" style="font-family:'Fraunces',serif; font-weight:500;">Confirmer la suppression</h5>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                    </div>
+                                    <div class="modal-body" style="font-family:'Onest',sans-serif;">
+                                        <span class="tag tag--caution mb-2 d-inline-block">Action définitive</span>
+                                        <p class="mb-0">Supprimer définitivement le client <strong>{{ customer.full_name }}</strong> ?</p>
+                                    </div>
+                                    <div class="modal-footer" style="border-top:1px solid var(--rule);">
+                                        <button type="button" class="btn btn--ghost" data-bs-dismiss="modal">Annuler</button>
+                                        <form method="post" action="{% url 'customers:delete' customer.pk %}" style="display:inline;">
+                                            {% csrf_token %}
+                                            <button type="submit" class="btn btn--primary" style="background:var(--negative); border-color:var(--negative);">Supprimer</button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7">
+                        <div class="empty-state">
+                            <span class="section-label">Clientèle</span>
+                            <p class="empty-state__title">Aucun client trouvé</p>
+                            <p class="empty-state__body">{% if query %}Aucun résultat pour cette recherche. Essayez d'autres mots-clés.{% else %}Commencez par enregistrer votre premier client au registre.{% endif %}</p>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {# ---------- PAGINATION ---------- #}
+    {% if is_paginated %}
+    <nav class="mt-4">
+        <ul class="pagination justify-content-center mb-0" style="gap:.35rem;">
+            {% if page_obj.has_previous %}
+            <li class="page-item"><a class="page-link" href="?page=1{% if query %}&query={{ query }}{% endif %}" style="background:transparent; border:1px solid var(--rule); color:var(--graphite); border-radius:6px;">&laquo;&laquo;</a></li>
+            <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if query %}&query={{ query }}{% endif %}" style="background:transparent; border:1px solid var(--rule); color:var(--graphite); border-radius:6px;">&laquo;</a></li>
+            {% endif %}
+            <li class="page-item"><span class="page-link" style="background:var(--ink); color:var(--ivory); border-color:var(--ink); border-radius:6px; font-family:'JetBrains Mono',monospace;">{{ page_obj.number }} / {{ paginator.num_pages }}</span></li>
+            {% if page_obj.has_next %}
+            <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}{% if query %}&query={{ query }}{% endif %}" style="background:transparent; border:1px solid var(--rule); color:var(--graphite); border-radius:6px;">&raquo;</a></li>
+            <li class="page-item"><a class="page-link" href="?page={{ paginator.num_pages }}{% if query %}&query={{ query }}{% endif %}" style="background:transparent; border:1px solid var(--rule); color:var(--graphite); border-radius:6px;">&raquo;&raquo;</a></li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+</div>
+{% endblock %}
