@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+
+{% block title %}Journal d'audit — {{ APP_NAME }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .ops-page { padding: 40px clamp(20px, 4vw, 64px) 80px; background: var(--ivory, #F7F4ED); }
+    .ops-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 32px; flex-wrap: wrap; padding-bottom: 24px; border-bottom: 1px solid var(--rule, rgba(20,24,31,.12)); }
+    .ops-head__eyebrow { font-family: 'Onest', sans-serif; font-size: 11px; letter-spacing: .32em; text-transform: uppercase; color: var(--smoke, #6B6F78); }
+    .ops-head__title { font-family: 'Fraunces', serif; font-weight: 400; font-size: clamp(30px, 4vw, 40px); letter-spacing: -.02em; margin: 8px 0 0; color: var(--ink, #14181F); }
+    .ops-head__sub { font-family: 'Fraunces', serif; font-style: italic; font-size: 16px; color: var(--smoke, #6B6F78); margin-top: 6px; }
+    .ops-search { display: flex; gap: 10px; margin: 28px 0 20px; max-width: 480px; }
+    .ops-search input { flex: 1; background: transparent; border: 0; border-bottom: 1px solid var(--rule, rgba(20,24,31,.22)); border-radius: 0; padding: 10px 0; font-family: 'Onest', sans-serif; font-size: 14px; }
+    .ops-search input:focus { outline: none; border-bottom-color: var(--ink, #14181F); }
+    .ops-table-wrap { background: transparent; border: 1px solid var(--rule, rgba(20,24,31,.12)); border-radius: 6px; overflow: hidden; }
+    .ops-mono { font-family: 'JetBrains Mono', monospace; font-size: 12px; }
+    .ops-pager { display: flex; justify-content: center; gap: 6px; margin-top: 24px; }
+    .ops-pager a, .ops-pager span { font-family: 'JetBrains Mono', monospace; font-size: 12px; padding: 8px 12px; border: 1px solid var(--rule, rgba(20,24,31,.14)); border-radius: 6px; color: var(--ink, #14181F); text-decoration: none; }
+    .ops-pager .is-current { background: var(--ink, #14181F); color: var(--ivory, #F7F4ED); border-color: var(--ink, #14181F); }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="ops-page">
+
+    <header class="ops-head">
+        <div>
+            <div class="ops-head__eyebrow">Conformité &middot; Journal</div>
+            <h1 class="ops-head__title">Journal d'audit</h1>
+            <div class="ops-head__sub">Traçabilité horodatée &mdash; chaque action laisse une empreinte.</div>
+        </div>
+    </header>
+
+    <form method="get" class="ops-search">
+        <input name="q" value="{{ q }}" placeholder="Rechercher une action, un utilisateur...">
+        <button type="submit" class="btn btn--outline">Rechercher</button>
+    </form>
+
+    <div class="ops-table-wrap">
+        <table class="data-table table mb-0" style="width:100%;">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Utilisateur</th>
+                    <th>Action</th>
+                    <th>IP</th>
+                    <th>Détails</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for log in logs %}
+                <tr>
+                    <td><span class="ops-mono">{{ log.timestamp|date:"d/m/Y H:i:s" }}</span></td>
+                    <td>{{ log.user|default:"&mdash;" }}</td>
+                    <td><span class="ops-mono" style="color:var(--ink,#14181F);">{{ log.action }}</span></td>
+                    <td><span class="ops-mono" style="color:var(--smoke,#6B6F78);">{{ log.ip_address|default:"&mdash;" }}</span></td>
+                    <td><em style="color:var(--smoke,#6B6F78);font-family:'Fraunces',serif;">{{ log.details|truncatechars:80 }}</em></td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="5">
+                    <div class="empty-state">
+                        <div class="section-label">Journal vide</div>
+                        <div class="empty-state__title">Aucune entrée d'audit</div>
+                        <div class="empty-state__body">Le système n'a encore enregistré aucune action correspondante.</div>
+                    </div>
+                </td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% if is_paginated %}
+    <div class="ops-pager">
+        {% if page_obj.has_previous %}
+            <a href="?page=1{% if q %}&q={{ q }}{% endif %}">&laquo;</a>
+            <a href="?page={{ page_obj.previous_page_number }}{% if q %}&q={{ q }}{% endif %}">&lsaquo;</a>
+        {% endif %}
+        <span class="is-current">{{ page_obj.number }} / {{ paginator.num_pages }}</span>
+        {% if page_obj.has_next %}
+            <a href="?page={{ page_obj.next_page_number }}{% if q %}&q={{ q }}{% endif %}">&rsaquo;</a>
+            <a href="?page={{ paginator.num_pages }}{% if q %}&q={{ q }}{% endif %}">&raquo;</a>
+        {% endif %}
+    </div>
+    {% endif %}
+
+</div>
+{% endblock %}

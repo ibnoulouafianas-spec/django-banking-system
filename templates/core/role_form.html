@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if form.instance.pk %}Modifier le rôle{% else %}Nouveau rôle{% endif %} — {{ APP_NAME }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .ops-page { padding: 40px clamp(20px, 4vw, 64px) 80px; background: var(--ivory, #F7F4ED); }
+    .ops-head { padding-bottom: 24px; border-bottom: 1px solid var(--rule, rgba(20,24,31,.12)); }
+    .ops-head__eyebrow { font-family: 'Onest', sans-serif; font-size: 11px; letter-spacing: .32em; text-transform: uppercase; color: var(--smoke, #6B6F78); }
+    .ops-head__title { font-family: 'Fraunces', serif; font-weight: 400; font-size: clamp(30px, 4vw, 40px); letter-spacing: -.02em; margin: 8px 0 0; color: var(--ink, #14181F); }
+    .ops-head__sub { font-family: 'Fraunces', serif; font-style: italic; font-size: 16px; color: var(--smoke, #6B6F78); margin-top: 6px; }
+    .ops-form-wrap { max-width: 720px; margin: 40px auto 0; }
+    .ops-field { margin-bottom: 28px; }
+    .ops-label { display: block; font-family: 'Onest', sans-serif; font-size: 10px; letter-spacing: .22em; text-transform: uppercase; color: var(--smoke, #6B6F78); margin-bottom: 8px; font-weight: 600; }
+    .ops-form-wrap .form-control, .ops-form-wrap .form-select, .ops-form-wrap input[type=text], .ops-form-wrap input[type=email], .ops-form-wrap input[type=password], .ops-form-wrap input[type=number], .ops-form-wrap select, .ops-form-wrap textarea { width: 100%; background: transparent; border: 0; border-bottom: 1px solid var(--rule, rgba(20,24,31,.22)); border-radius: 0; padding: 10px 0 12px; font-family: 'Onest', sans-serif; font-size: 15px; color: var(--ink, #14181F); }
+    .ops-form-wrap .form-control:focus, .ops-form-wrap .form-select:focus, .ops-form-wrap input:focus, .ops-form-wrap textarea:focus { outline: none; border-bottom-color: var(--ink, #14181F); box-shadow: none; }
+    .ops-form-wrap select[multiple] { min-height: 180px; border: 1px solid var(--rule, rgba(20,24,31,.18)); padding: 8px 12px; }
+    .ops-err { font-size: 12px; color: var(--negative, #8E2A2A); margin-top: 6px; font-style: italic; }
+    .ops-submit { display: flex; justify-content: flex-end; gap: 12px; margin-top: 32px; padding-top: 24px; border-top: 1px solid var(--rule, rgba(20,24,31,.12)); }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="ops-page">
+
+    <header class="ops-head">
+        <div class="ops-head__eyebrow">Administration &middot; Gouvernance</div>
+        <h1 class="ops-head__title">{% if form.instance.pk %}Modifier le rôle{% else %}Nouveau rôle{% endif %}</h1>
+        <div class="ops-head__sub">Code court, nom lisible, permissions sélectionnées.</div>
+    </header>
+
+    <div class="ops-form-wrap">
+        <form method="post">
+            {% csrf_token %}
+            {% for field in form %}
+                <div class="ops-field">
+                    <label class="ops-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.errors %}<div class="ops-err">{{ field.errors.0 }}</div>{% endif %}
+                    {% if field.help_text %}<small style="color:var(--smoke,#6B6F78);font-style:italic;display:block;margin-top:4px;">{{ field.help_text }}</small>{% endif %}
+                </div>
+            {% endfor %}
+
+            <div class="ops-submit">
+                <a href="{% url 'core:role_list' %}" class="btn btn--ghost">Annuler</a>
+                <button type="submit" class="btn btn--primary">Enregistrer</button>
+            </div>
+        </form>
+    </div>
+
+</div>
+{% endblock %}

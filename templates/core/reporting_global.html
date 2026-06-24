@@ -1,0 +1,117 @@
+{% extends 'base.html' %}
+
+{% block title %}Reporting global — {{ APP_NAME }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .ops-page { padding: 40px clamp(20px, 4vw, 64px) 80px; background: var(--ivory, #F7F4ED); }
+    .ops-head { padding-bottom: 24px; border-bottom: 1px solid var(--rule, rgba(20,24,31,.12)); }
+    .ops-head__eyebrow { font-family: 'Onest', sans-serif; font-size: 11px; letter-spacing: .32em; text-transform: uppercase; color: var(--smoke, #6B6F78); }
+    .ops-head__title { font-family: 'Fraunces', serif; font-weight: 400; font-size: clamp(32px, 4vw, 42px); letter-spacing: -.02em; margin: 8px 0 0; color: var(--ink, #14181F); }
+    .ops-head__sub { font-family: 'Fraunces', serif; font-style: italic; font-size: 16px; color: var(--smoke, #6B6F78); margin-top: 6px; max-width: 60ch; }
+    .ops-section { margin-top: 40px; }
+    .ops-section__title { font-family: 'Onest', sans-serif; font-size: 11px; letter-spacing: .22em; text-transform: uppercase; color: var(--smoke, #6B6F78); font-weight: 600; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--rule, rgba(20,24,31,.12)); display: flex; align-items: center; justify-content: space-between; }
+    .ops-section__title em { font-style: italic; font-family: 'Fraunces', serif; text-transform: none; letter-spacing: 0; color: var(--smoke, #6B6F78); font-size: 13px; font-weight: 400; }
+    .ops-metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; border-left: 1px solid var(--rule, rgba(20,24,31,.10)); }
+    @media (max-width: 1100px) { .ops-metrics { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 600px) { .ops-metrics { grid-template-columns: 1fr; } }
+    .ops-metric { padding: 28px 24px; border-right: 1px solid var(--rule, rgba(20,24,31,.10)); border-bottom: 1px solid var(--rule, rgba(20,24,31,.10)); }
+    .ops-metric__label { font-family: 'Onest', sans-serif; font-size: 10px; letter-spacing: .22em; text-transform: uppercase; color: var(--smoke, #6B6F78); font-weight: 600; }
+    .ops-metric__value { font-family: 'Fraunces', serif; font-weight: 400; font-size: 36px; font-variant-numeric: tabular-nums; line-height: 1.1; margin-top: 12px; color: var(--ink, #14181F); letter-spacing: -.01em; }
+    .ops-metric__value .ops-suffix { font-family: 'Onest', sans-serif; font-size: 12px; color: var(--smoke, #6B6F78); margin-left: 6px; letter-spacing: .12em; }
+    .ops-metric__caption { font-family: 'Onest', sans-serif; font-size: 12px; color: var(--smoke, #6B6F78); margin-top: 8px; font-style: italic; }
+    .ops-metric__caption .ops-pos { color: var(--positive, #2E6A4E); font-style: normal; font-weight: 500; }
+    .ops-metric__caption .ops-neg { color: var(--negative, #8E2A2A); font-style: normal; font-weight: 500; }
+    .ops-metric__caption .ops-cau { color: var(--caution, #8A5A1E); font-style: normal; font-weight: 500; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="ops-page">
+
+    <header class="ops-head">
+        <div class="ops-head__eyebrow">Direction &middot; Reporting global</div>
+        <h1 class="ops-head__title">Reporting global</h1>
+        <div class="ops-head__sub">Vue 360° de l'activité &mdash; clientèle, encours, opérations et structure.</div>
+    </header>
+
+    <section class="ops-section">
+        <div class="ops-section__title">Clientèle &amp; encours <em>panorama</em></div>
+        <div class="ops-metrics">
+            <div class="ops-metric">
+                <div class="ops-metric__label">Clients actifs</div>
+                <div class="ops-metric__value">{{ active_customers }}</div>
+                <div class="ops-metric__caption">sur {{ total_customers }} au total</div>
+            </div>
+            <div class="ops-metric">
+                <div class="ops-metric__label">Clients VIP</div>
+                <div class="ops-metric__value">{{ vip_customers }}</div>
+                <div class="ops-metric__caption">portefeuille privilégié</div>
+            </div>
+            <div class="ops-metric">
+                <div class="ops-metric__label">Comptes actifs</div>
+                <div class="ops-metric__value">{{ active_accounts }}</div>
+                <div class="ops-metric__caption">sur {{ total_accounts }} au total</div>
+            </div>
+            <div class="ops-metric">
+                <div class="ops-metric__label">Total des dépôts</div>
+                <div class="ops-metric__value">{{ total_balance|floatformat:0 }}<span class="ops-suffix">MAD</span></div>
+                <div class="ops-metric__caption">encours global</div>
+            </div>
+        </div>
+    </section>
+
+    <section class="ops-section">
+        <div class="ops-section__title">Opérations <em>flux et validations</em></div>
+        <div class="ops-metrics">
+            <div class="ops-metric">
+                <div class="ops-metric__label">Transactions</div>
+                <div class="ops-metric__value">{{ total_transactions }}</div>
+                <div class="ops-metric__caption">cumul depuis ouverture</div>
+            </div>
+            <div class="ops-metric">
+                <div class="ops-metric__label">Volume transactions</div>
+                <div class="ops-metric__value">{{ transaction_volume|floatformat:0 }}<span class="ops-suffix">MAD</span></div>
+                <div class="ops-metric__caption">total monétaire</div>
+            </div>
+            <div class="ops-metric">
+                <div class="ops-metric__label">Validations en attente</div>
+                <div class="ops-metric__value">{{ pending_approvals }}</div>
+                <div class="ops-metric__caption"><span class="ops-cau">requièrent le chef d'agence</span></div>
+            </div>
+            <div class="ops-metric">
+                <div class="ops-metric__label">Employés actifs</div>
+                <div class="ops-metric__value">{{ total_employees }}</div>
+                <div class="ops-metric__caption">effectif opérationnel</div>
+            </div>
+        </div>
+    </section>
+
+    <section class="ops-section">
+        <div class="ops-section__title">Produits &amp; réseau <em>structure</em></div>
+        <div class="ops-metrics">
+            <div class="ops-metric">
+                <div class="ops-metric__label">Cartes</div>
+                <div class="ops-metric__value">{{ total_cards }}</div>
+                <div class="ops-metric__caption"><span class="ops-pos">{{ active_cards }} actives</span> &middot; <span class="ops-neg">{{ blocked_cards }} bloquées</span></div>
+            </div>
+            <div class="ops-metric">
+                <div class="ops-metric__label">Crédits</div>
+                <div class="ops-metric__value">{{ total_credits }}</div>
+                <div class="ops-metric__caption"><span class="ops-pos">{{ approved_credits }} approuvés</span></div>
+            </div>
+            <div class="ops-metric">
+                <div class="ops-metric__label">Volume crédits</div>
+                <div class="ops-metric__value">{{ credit_volume|floatformat:0 }}<span class="ops-suffix">MAD</span></div>
+                <div class="ops-metric__caption">encours octroyé</div>
+            </div>
+            <div class="ops-metric">
+                <div class="ops-metric__label">Agences actives</div>
+                <div class="ops-metric__value">{{ total_branches }}</div>
+                <div class="ops-metric__caption">maillage du réseau</div>
+            </div>
+        </div>
+    </section>
+
+</div>
+{% endblock %}

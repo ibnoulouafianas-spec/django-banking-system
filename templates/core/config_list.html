@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+
+{% block title %}Configuration système — {{ APP_NAME }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .ops-page { padding: 40px clamp(20px, 4vw, 64px) 80px; background: var(--ivory, #F7F4ED); }
+    .ops-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 32px; flex-wrap: wrap; padding-bottom: 24px; border-bottom: 1px solid var(--rule, rgba(20,24,31,.12)); }
+    .ops-head__eyebrow { font-family: 'Onest', sans-serif; font-size: 11px; letter-spacing: .32em; text-transform: uppercase; color: var(--smoke, #6B6F78); }
+    .ops-head__title { font-family: 'Fraunces', serif; font-weight: 400; font-size: clamp(30px, 4vw, 40px); letter-spacing: -.02em; margin: 8px 0 0; color: var(--ink, #14181F); }
+    .ops-head__sub { font-family: 'Fraunces', serif; font-style: italic; font-size: 16px; color: var(--smoke, #6B6F78); margin-top: 6px; }
+    .ops-table-wrap { background: transparent; border: 1px solid var(--rule, rgba(20,24,31,.12)); border-radius: 6px; overflow: hidden; margin-top: 28px; }
+    .ops-mono { font-family: 'JetBrains Mono', monospace; font-size: 12px; }
+    .ops-masked { font-family: 'JetBrains Mono', monospace; color: var(--smoke, #6B6F78); letter-spacing: .15em; }
+    .ops-sensitive { font-size: 10px; color: var(--caution, #8A5A1E); margin-left: 6px; letter-spacing: .12em; text-transform: uppercase; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="ops-page">
+
+    <header class="ops-head">
+        <div>
+            <div class="ops-head__eyebrow">Administration &middot; Système</div>
+            <h1 class="ops-head__title">Configurer le système</h1>
+            <div class="ops-head__sub">Paramètres techniques, seuils réglementaires, clés sensibles.</div>
+        </div>
+        <div>
+            <a href="{% url 'core:config_add' %}" class="btn btn--primary">Nouveau paramètre</a>
+        </div>
+    </header>
+
+    <div class="ops-table-wrap">
+        <table class="data-table table mb-0" style="width:100%;">
+            <thead>
+                <tr>
+                    <th>Clé</th>
+                    <th>Valeur</th>
+                    <th>Catégorie</th>
+                    <th>Description</th>
+                    <th>Modifié</th>
+                    <th class="text-end"></th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for c in configs %}
+                <tr>
+                    <td>
+                        <span class="ops-mono">{{ c.key }}</span>
+                        {% if c.is_sensitive %}<span class="ops-sensitive">Sensible</span>{% endif %}
+                    </td>
+                    <td>
+                        {% if c.is_sensitive %}<span class="ops-masked">&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;</span>
+                        {% else %}<span class="ops-mono" style="color:var(--ink,#14181F);">{{ c.value|truncatechars:50 }}</span>{% endif %}
+                    </td>
+                    <td>{% if c.category %}<span class="tag tag--neutral">{{ c.category }}</span>{% else %}<span style="color:var(--smoke,#6B6F78)">&mdash;</span>{% endif %}</td>
+                    <td><em style="color:var(--smoke,#6B6F78);font-family:'Fraunces',serif;">{{ c.description|truncatechars:60 }}</em></td>
+                    <td><span class="ops-mono">{{ c.updated_at|date:"d/m/Y H:i" }}</span></td>
+                    <td class="text-end"><a href="{% url 'core:config_edit' c.pk %}" class="btn btn--ghost" style="padding:6px 14px;">Modifier</a></td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="6">
+                    <div class="empty-state">
+                        <div class="section-label">Aucun paramètre</div>
+                        <div class="empty-state__title">Configuration vide</div>
+                        <div class="empty-state__body">Aucun paramètre système n'a été défini pour le moment.</div>
+                    </div>
+                </td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</div>
+{% endblock %}

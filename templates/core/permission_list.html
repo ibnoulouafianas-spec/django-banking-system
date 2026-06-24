@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+
+{% block title %}Permissions — {{ APP_NAME }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .ops-page { padding: 40px clamp(20px, 4vw, 64px) 80px; background: var(--ivory, #F7F4ED); }
+    .ops-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 32px; flex-wrap: wrap; padding-bottom: 24px; border-bottom: 1px solid var(--rule, rgba(20,24,31,.12)); }
+    .ops-head__eyebrow { font-family: 'Onest', sans-serif; font-size: 11px; letter-spacing: .32em; text-transform: uppercase; color: var(--smoke, #6B6F78); }
+    .ops-head__title { font-family: 'Fraunces', serif; font-weight: 400; font-size: clamp(30px, 4vw, 40px); letter-spacing: -.02em; margin: 8px 0 0; color: var(--ink, #14181F); }
+    .ops-head__sub { font-family: 'Fraunces', serif; font-style: italic; font-size: 16px; color: var(--smoke, #6B6F78); margin-top: 6px; }
+    .ops-table-wrap { background: transparent; border: 1px solid var(--rule, rgba(20,24,31,.12)); border-radius: 6px; overflow: hidden; margin-top: 28px; }
+    .ops-mono { font-family: 'JetBrains Mono', monospace; font-size: 12px; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="ops-page">
+
+    <header class="ops-head">
+        <div>
+            <div class="ops-head__eyebrow">Administration &middot; Accès</div>
+            <h1 class="ops-head__title">Permissions</h1>
+            <div class="ops-head__sub">Atomes de la gouvernance &mdash; assemblés en rôles.</div>
+        </div>
+        <div>
+            <a href="{% url 'core:permission_add' %}" class="btn btn--primary">Nouvelle permission</a>
+        </div>
+    </header>
+
+    <div class="ops-table-wrap">
+        <table class="data-table table mb-0" style="width:100%;">
+            <thead>
+                <tr>
+                    <th>Code</th>
+                    <th>Nom</th>
+                    <th>Catégorie</th>
+                    <th>Description</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for p in permissions %}
+                <tr>
+                    <td><span class="ops-mono">{{ p.code }}</span></td>
+                    <td>{{ p.name }}</td>
+                    <td>{% if p.category %}<span class="tag tag--neutral">{{ p.category }}</span>{% else %}<span style="color:var(--smoke,#6B6F78)">&mdash;</span>{% endif %}</td>
+                    <td><em style="color:var(--smoke,#6B6F78);font-family:'Fraunces',serif;">{{ p.description|truncatechars:80 }}</em></td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="4">
+                    <div class="empty-state">
+                        <div class="section-label">Aucune permission</div>
+                        <div class="empty-state__title">Référentiel vide</div>
+                        <div class="empty-state__body">Créez les briques de permission avant d'assembler des rôles.</div>
+                    </div>
+                </td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</div>
+{% endblock %}

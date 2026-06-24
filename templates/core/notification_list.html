@@ -1,0 +1,103 @@
+{% extends 'base.html' %}
+
+{% block title %}Notifications — {{ APP_NAME }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .ops-page { padding: 40px clamp(20px, 4vw, 64px) 80px; background: var(--ivory, #F7F4ED); }
+    .ops-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 32px; flex-wrap: wrap; padding-bottom: 24px; border-bottom: 1px solid var(--rule, rgba(20,24,31,.12)); }
+    .ops-head__eyebrow { font-family: 'Onest', sans-serif; font-size: 11px; letter-spacing: .32em; text-transform: uppercase; color: var(--smoke, #6B6F78); }
+    .ops-head__title { font-family: 'Fraunces', serif; font-weight: 400; font-size: clamp(30px, 4vw, 40px); letter-spacing: -.02em; margin: 8px 0 0; color: var(--ink, #14181F); }
+    .ops-head__sub { font-family: 'Fraunces', serif; font-style: italic; font-size: 16px; color: var(--smoke, #6B6F78); margin-top: 6px; }
+    .ops-head__actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    .ops-pill-bar { display: flex; gap: 8px; margin: 28px 0 16px; flex-wrap: wrap; }
+    .ops-pill { font-family: 'Onest', sans-serif; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; padding: 8px 16px; border: 1px solid var(--rule, rgba(20,24,31,.18)); border-radius: 999px; color: var(--ink, #14181F); text-decoration: none; background: transparent; }
+    .ops-pill.is-active { background: var(--ink, #14181F); color: var(--ivory, #F7F4ED); border-color: var(--ink, #14181F); }
+    .ops-notif-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 10px; }
+    .ops-notif { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 18px 22px; border: 1px solid var(--rule, rgba(20,24,31,.12)); border-radius: 6px; background: transparent; }
+    .ops-notif--unread { background: rgba(181,150,90,.06); border-color: rgba(181,150,90,.3); }
+    .ops-notif__body { flex: 1; min-width: 0; }
+    .ops-notif__message { font-family: 'Onest', sans-serif; font-size: 14px; color: var(--ink, #14181F); }
+    .ops-notif--unread .ops-notif__message { font-weight: 600; }
+    .ops-notif__meta { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--smoke, #6B6F78); margin-top: 4px; }
+    .ops-notif__meta em { font-family: 'Fraunces', serif; font-style: italic; font-size: 12px; }
+    .ops-notif__actions { display: flex; gap: 6px; }
+    .ops-notif__btn { font-family: 'Onest', sans-serif; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; padding: 6px 12px; border: 1px solid var(--rule, rgba(20,24,31,.22)); border-radius: 6px; color: var(--ink, #14181F); background: transparent; cursor: pointer; text-decoration: none; }
+    .ops-notif__btn:hover { background: var(--ink, #14181F); color: var(--ivory, #F7F4ED); }
+    .ops-notif__btn--danger:hover { background: var(--negative, #8E2A2A); color: white; border-color: var(--negative, #8E2A2A); }
+    .ops-pager { display: flex; justify-content: center; gap: 6px; margin-top: 24px; }
+    .ops-pager a, .ops-pager span { font-family: 'JetBrains Mono', monospace; font-size: 12px; padding: 8px 12px; border: 1px solid var(--rule, rgba(20,24,31,.14)); border-radius: 6px; color: var(--ink, #14181F); text-decoration: none; }
+    .ops-pager .is-current { background: var(--ink, #14181F); color: var(--ivory, #F7F4ED); border-color: var(--ink, #14181F); }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="ops-page">
+
+    <header class="ops-head">
+        <div>
+            <div class="ops-head__eyebrow">Centre &middot; Communications</div>
+            <h1 class="ops-head__title">Notifications</h1>
+            <div class="ops-head__sub">{{ unread_total }} non lue{{ unread_total|pluralize }} &middot; mises à jour du système et des opérations.</div>
+        </div>
+        <div class="ops-head__actions">
+            {% if unread_total > 0 %}
+            <form method="post" action="{% url 'core:notification_mark_all_read' %}">{% csrf_token %}
+                <button class="btn btn--outline">Tout marquer comme lu</button>
+            </form>
+            {% endif %}
+            <form method="post" action="{% url 'core:notification_clear_read' %}">{% csrf_token %}
+                <button class="btn btn--ghost">Supprimer les lues</button>
+            </form>
+        </div>
+    </header>
+
+    <div class="ops-pill-bar">
+        <a href="{% url 'core:notification_list' %}" class="ops-pill {% if not filter %}is-active{% endif %}">Toutes</a>
+        <a href="?filter=unread" class="ops-pill {% if filter == 'unread' %}is-active{% endif %}">Non lues</a>
+        <a href="?filter=read" class="ops-pill {% if filter == 'read' %}is-active{% endif %}">Lues</a>
+    </div>
+
+    <ul class="ops-notif-list">
+    {% for n in notifications %}
+        <li class="ops-notif {% if not n.is_read %}ops-notif--unread{% endif %}">
+            <div class="ops-notif__body">
+                <div class="ops-notif__message">{{ n.message }}</div>
+                <div class="ops-notif__meta">{{ n.created_at|date:"d/m/Y H:i" }} &middot; <em>il y a {{ n.created_at|timesince }}</em></div>
+            </div>
+            <div class="ops-notif__actions">
+                {% if not n.is_read %}
+                <a href="{% url 'core:notification_read' n.pk %}" class="ops-notif__btn" title="Marquer comme lue">Lue</a>
+                {% endif %}
+                <form method="post" action="{% url 'core:notification_delete' n.pk %}" style="display:inline;">{% csrf_token %}
+                    <button class="ops-notif__btn ops-notif__btn--danger" title="Supprimer">Supprimer</button>
+                </form>
+            </div>
+        </li>
+    {% empty %}
+        <li>
+            <div class="empty-state">
+                <div class="section-label">Boîte vide</div>
+                <div class="empty-state__title">Aucune notification</div>
+                <div class="empty-state__body">Le silence, parfois, est un excellent indicateur de santé opérationnelle.</div>
+            </div>
+        </li>
+    {% endfor %}
+    </ul>
+
+    {% if is_paginated %}
+    <div class="ops-pager">
+        {% if page_obj.has_previous %}
+            <a href="?page=1{% if filter %}&filter={{ filter }}{% endif %}">&laquo;</a>
+            <a href="?page={{ page_obj.previous_page_number }}{% if filter %}&filter={{ filter }}{% endif %}">&lsaquo;</a>
+        {% endif %}
+        <span class="is-current">{{ page_obj.number }} / {{ paginator.num_pages }}</span>
+        {% if page_obj.has_next %}
+            <a href="?page={{ page_obj.next_page_number }}{% if filter %}&filter={{ filter }}{% endif %}">&rsaquo;</a>
+            <a href="?page={{ paginator.num_pages }}{% if filter %}&filter={{ filter }}{% endif %}">&raquo;</a>
+        {% endif %}
+    </div>
+    {% endif %}
+
+</div>
+{% endblock %}

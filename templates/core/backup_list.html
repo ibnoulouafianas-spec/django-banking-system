@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+
+{% block title %}Sauvegardes — {{ APP_NAME }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .ops-page { padding: 40px clamp(20px, 4vw, 64px) 80px; background: var(--ivory, #F7F4ED); }
+    .ops-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 32px; flex-wrap: wrap; padding-bottom: 24px; border-bottom: 1px solid var(--rule, rgba(20,24,31,.12)); }
+    .ops-head__eyebrow { font-family: 'Onest', sans-serif; font-size: 11px; letter-spacing: .32em; text-transform: uppercase; color: var(--smoke, #6B6F78); }
+    .ops-head__title { font-family: 'Fraunces', serif; font-weight: 400; font-size: clamp(30px, 4vw, 40px); letter-spacing: -.02em; margin: 8px 0 0; color: var(--ink, #14181F); }
+    .ops-head__sub { font-family: 'Fraunces', serif; font-style: italic; font-size: 16px; color: var(--smoke, #6B6F78); margin-top: 6px; }
+    .ops-table-wrap { background: transparent; border: 1px solid var(--rule, rgba(20,24,31,.12)); border-radius: 6px; overflow: hidden; margin-top: 28px; }
+    .ops-mono { font-family: 'JetBrains Mono', monospace; font-size: 12px; }
+    .ops-size { font-family: 'Fraunces', serif; font-variant-numeric: tabular-nums; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="ops-page">
+
+    <header class="ops-head">
+        <div>
+            <div class="ops-head__eyebrow">Administration &middot; Continuité</div>
+            <h1 class="ops-head__title">Sauvegarde des données</h1>
+            <div class="ops-head__sub">Préserver la mémoire de la maison &mdash; sauvegardes manuelles et historique.</div>
+        </div>
+        <div>
+            <form method="post" action="{% url 'core:backup_create' %}">
+                {% csrf_token %}
+                <button class="btn btn--primary">Créer une sauvegarde maintenant</button>
+            </form>
+        </div>
+    </header>
+
+    <div class="ops-table-wrap">
+        <table class="data-table table mb-0" style="width:100%;">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Fichier</th>
+                    <th class="text-end">Taille</th>
+                    <th>Statut</th>
+                    <th>Initiée par</th>
+                    <th class="text-end"></th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for b in backups %}
+                <tr>
+                    <td><span class="ops-mono">{{ b.created_at|date:"d/m/Y H:i" }}</span></td>
+                    <td><span class="ops-mono" style="color:var(--ink,#14181F);">{{ b.filename }}</span></td>
+                    <td class="text-end"><span class="ops-size">{% if b.size_bytes %}{{ b.size_bytes|filesizeformat }}{% else %}&mdash;{% endif %}</span></td>
+                    <td>
+                        {% if b.status == 'success' %}<span class="tag tag--positive">{{ b.get_status_display }}</span>
+                        {% elif b.status == 'failed' %}<span class="tag tag--negative">{{ b.get_status_display }}</span>
+                        {% else %}<span class="tag tag--caution">{{ b.get_status_display }}</span>{% endif %}
+                    </td>
+                    <td>{{ b.initiated_by|default:"&mdash;" }}</td>
+                    <td class="text-end">
+                        {% if b.status == 'success' %}
+                        <a href="{% url 'core:backup_download' b.pk %}" class="btn btn--ghost" style="padding:6px 14px;">Télécharger</a>
+                        {% endif %}
+                    </td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="6">
+                    <div class="empty-state">
+                        <div class="section-label">Aucune sauvegarde</div>
+                        <div class="empty-state__title">Historique vierge</div>
+                        <div class="empty-state__body">Lancez la première sauvegarde pour amorcer le plan de continuité.</div>
+                    </div>
+                </td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</div>
+{% endblock %}

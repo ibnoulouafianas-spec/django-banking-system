@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+
+{% block title %}Rôles &amp; permissions — {{ APP_NAME }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .ops-page { padding: 40px clamp(20px, 4vw, 64px) 80px; background: var(--ivory, #F7F4ED); }
+    .ops-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 32px; flex-wrap: wrap; padding-bottom: 24px; border-bottom: 1px solid var(--rule, rgba(20,24,31,.12)); }
+    .ops-head__eyebrow { font-family: 'Onest', sans-serif; font-size: 11px; letter-spacing: .32em; text-transform: uppercase; color: var(--smoke, #6B6F78); }
+    .ops-head__title { font-family: 'Fraunces', serif; font-weight: 400; font-size: clamp(30px, 4vw, 40px); letter-spacing: -.02em; margin: 8px 0 0; color: var(--ink, #14181F); }
+    .ops-head__sub { font-family: 'Fraunces', serif; font-style: italic; font-size: 16px; color: var(--smoke, #6B6F78); margin-top: 6px; }
+    .ops-table-wrap { background: transparent; border: 1px solid var(--rule, rgba(20,24,31,.12)); border-radius: 6px; overflow: hidden; margin-top: 28px; }
+    .ops-mono { font-family: 'JetBrains Mono', monospace; font-size: 12px; }
+    .ops-perm-list { display: flex; flex-wrap: wrap; gap: 4px; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="ops-page">
+
+    <header class="ops-head">
+        <div>
+            <div class="ops-head__eyebrow">Administration &middot; Gouvernance</div>
+            <h1 class="ops-head__title">Rôles &amp; permissions</h1>
+            <div class="ops-head__sub">Définir qui peut faire quoi &mdash; structure d'autorité et niveaux d'accès.</div>
+        </div>
+        <div>
+            <a href="{% url 'core:role_add' %}" class="btn btn--primary">Nouveau rôle</a>
+        </div>
+    </header>
+
+    <div class="ops-table-wrap">
+        <table class="data-table table mb-0" style="width:100%;">
+            <thead>
+                <tr>
+                    <th>Code</th>
+                    <th>Nom</th>
+                    <th>Permissions</th>
+                    <th class="text-end"></th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for r in roles %}
+                <tr>
+                    <td><span class="ops-mono">{{ r.code }}</span></td>
+                    <td>
+                        {{ r.name }}
+                        {% if r.is_system %}<span class="tag tag--neutral" style="margin-left:8px;">Système</span>{% endif %}
+                    </td>
+                    <td>
+                        <div class="ops-perm-list">
+                        {% for p in r.permissions.all %}
+                            <span class="tag tag--accent">{{ p.name }}</span>
+                        {% empty %}
+                            <em style="color:var(--smoke,#6B6F78);font-family:'Fraunces',serif;">Aucune permission affectée.</em>
+                        {% endfor %}
+                        </div>
+                    </td>
+                    <td class="text-end"><a href="{% url 'core:role_edit' r.pk %}" class="btn btn--ghost" style="padding:6px 14px;">Modifier</a></td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="4">
+                    <div class="empty-state">
+                        <div class="section-label">Aucun rôle</div>
+                        <div class="empty-state__title">Pas de rôle défini</div>
+                        <div class="empty-state__body">Créez votre premier rôle pour structurer les accès à la maison.</div>
+                    </div>
+                </td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</div>
+{% endblock %}

@@ -1,0 +1,116 @@
+{% extends 'base.html' %}
+
+{% block title %}Administration — {{ APP_NAME }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .ops-page { padding: 40px clamp(20px, 4vw, 64px) 80px; background: var(--ivory, #F7F4ED); }
+    .ops-head { padding-bottom: 24px; border-bottom: 1px solid var(--rule, rgba(20,24,31,.12)); }
+    .ops-head__eyebrow { font-family: 'Onest', sans-serif; font-size: 11px; letter-spacing: .32em; text-transform: uppercase; color: var(--smoke, #6B6F78); }
+    .ops-head__title { font-family: 'Fraunces', serif; font-weight: 400; font-size: clamp(32px, 4vw, 42px); letter-spacing: -.02em; margin: 8px 0 0; color: var(--ink, #14181F); }
+    .ops-head__sub { font-family: 'Fraunces', serif; font-style: italic; font-size: 16px; color: var(--smoke, #6B6F78); margin-top: 6px; max-width: 60ch; }
+    .ops-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; margin-top: 40px; border-top: 1px solid var(--rule, rgba(20,24,31,.12)); border-left: 1px solid var(--rule, rgba(20,24,31,.12)); }
+    @media (max-width: 900px) { .ops-tiles { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 600px) { .ops-tiles { grid-template-columns: 1fr; } }
+    .ops-tile { padding: 32px 28px; border-right: 1px solid var(--rule, rgba(20,24,31,.12)); border-bottom: 1px solid var(--rule, rgba(20,24,31,.12)); text-decoration: none; color: var(--ink, #14181F); display: flex; flex-direction: column; gap: 12px; min-height: 180px; transition: background .2s; position: relative; }
+    .ops-tile:hover { background: rgba(20,24,31,.03); }
+    .ops-tile__num { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--smoke, #6B6F78); letter-spacing: .12em; }
+    .ops-tile__title { font-family: 'Fraunces', serif; font-size: 22px; font-weight: 400; color: var(--ink, #14181F); line-height: 1.2; }
+    .ops-tile__body { font-family: 'Onest', sans-serif; font-size: 13px; color: var(--smoke, #6B6F78); flex-grow: 1; }
+    .ops-tile__arrow { font-family: 'Fraunces', serif; font-size: 20px; color: var(--ink, #14181F); align-self: flex-start; margin-top: auto; }
+    .ops-tile:hover .ops-tile__arrow { transform: translateX(4px); transition: transform .2s; }
+    .ops-cols { display: grid; grid-template-columns: 1.4fr 1fr; gap: 32px; margin-top: 48px; }
+    @media (max-width: 900px) { .ops-cols { grid-template-columns: 1fr; } }
+    .ops-feed { list-style: none; padding: 0; margin: 0; }
+    .ops-feed li { padding: 14px 0; border-bottom: 1px solid var(--rule, rgba(20,24,31,.10)); font-family: 'Onest', sans-serif; font-size: 13px; display: flex; gap: 12px; align-items: baseline; }
+    .ops-feed li:last-child { border-bottom: 0; }
+    .ops-feed .ops-mono { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--smoke, #6B6F78); white-space: nowrap; }
+    .ops-feed .ops-action { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--ink, #14181F); }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="ops-page">
+
+    <header class="ops-head">
+        <div class="ops-head__eyebrow">Administration &middot; Centre de contrôle</div>
+        <h1 class="ops-head__title">Tableau d'administration</h1>
+        <div class="ops-head__sub">Six modules pour la gouvernance, la conformité et la santé opérationnelle de la maison.</div>
+    </header>
+
+    <div class="ops-tiles">
+        <a href="{% url 'core:role_list' %}" class="ops-tile">
+            <div class="ops-tile__num">01 &mdash; Gouvernance</div>
+            <div class="ops-tile__title">Rôles &amp; permissions</div>
+            <div class="ops-tile__body">{{ role_count }} rôles configurés, {{ permission_count }} permissions actives.</div>
+            <div class="ops-tile__arrow">&rarr;</div>
+        </a>
+        <a href="{% url 'core:config_list' %}" class="ops-tile">
+            <div class="ops-tile__num">02 &mdash; Système</div>
+            <div class="ops-tile__title">Configurer système</div>
+            <div class="ops-tile__body">{{ config_count }} paramètres techniques et réglementaires.</div>
+            <div class="ops-tile__arrow">&rarr;</div>
+        </a>
+        <a href="{% url 'core:audit_log' %}" class="ops-tile">
+            <div class="ops-tile__num">03 &mdash; Conformité</div>
+            <div class="ops-tile__title">Audit &amp; sécurité</div>
+            <div class="ops-tile__body">Consultation du journal d'événements horodatés.</div>
+            <div class="ops-tile__arrow">&rarr;</div>
+        </a>
+        <a href="{% url 'core:backup_list' %}" class="ops-tile">
+            <div class="ops-tile__num">04 &mdash; Continuité</div>
+            <div class="ops-tile__title">Sauvegarde données</div>
+            <div class="ops-tile__body">Plan de continuité &mdash; sauvegardes manuelles et planifiées.</div>
+            <div class="ops-tile__arrow">&rarr;</div>
+        </a>
+        <a href="{% url 'core:reporting_global' %}" class="ops-tile">
+            <div class="ops-tile__num">05 &mdash; Direction</div>
+            <div class="ops-tile__title">Reporting global</div>
+            <div class="ops-tile__body">Vue 360° &mdash; performance, encours, volumes.</div>
+            <div class="ops-tile__arrow">&rarr;</div>
+        </a>
+        <a href="{% url 'employees:list' %}" class="ops-tile">
+            <div class="ops-tile__num">06 &mdash; Personnel</div>
+            <div class="ops-tile__title">Utilisateurs &amp; employés</div>
+            <div class="ops-tile__body">Effectifs, affectations et accès.</div>
+            <div class="ops-tile__arrow">&rarr;</div>
+        </a>
+    </div>
+
+    <div class="ops-cols">
+        <section>
+            <div class="section-label" style="margin-bottom:12px;">Activité récente</div>
+            <ul class="ops-feed">
+            {% for log in recent_logs %}
+                <li>
+                    <span class="ops-mono">{{ log.timestamp|date:"d/m H:i" }}</span>
+                    <span>{{ log.user|default:"&mdash;" }}</span>
+                    <span class="ops-action">{{ log.action }}</span>
+                </li>
+            {% empty %}
+                <li><em style="color:var(--smoke,#6B6F78);font-family:'Fraunces',serif;">Aucune activité enregistrée.</em></li>
+            {% endfor %}
+            </ul>
+        </section>
+        <section>
+            <div class="section-label" style="margin-bottom:12px;">Sauvegardes récentes</div>
+            <ul class="ops-feed">
+            {% for b in recent_backups %}
+                <li style="flex-direction:column;align-items:flex-start;gap:4px;">
+                    <div style="display:flex;gap:10px;align-items:center;">
+                        <span class="ops-mono">{{ b.created_at|date:"d/m/Y H:i" }}</span>
+                        {% if b.status == 'success' %}<span class="tag tag--positive">{{ b.get_status_display }}</span>
+                        {% elif b.status == 'failed' %}<span class="tag tag--negative">{{ b.get_status_display }}</span>
+                        {% else %}<span class="tag tag--caution">{{ b.get_status_display }}</span>{% endif %}
+                    </div>
+                    <span class="ops-action">{{ b.filename }}</span>
+                </li>
+            {% empty %}
+                <li><em style="color:var(--smoke,#6B6F78);font-family:'Fraunces',serif;">Aucune sauvegarde.</em></li>
+            {% endfor %}
+            </ul>
+        </section>
+    </div>
+
+</div>
+{% endblock %}
