@@ -1,0 +1,88 @@
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+skinparam usecase {
+  BackgroundColor #F4F4F4
+  BorderColor Black
+  ArrowColor Black
+}
+skinparam actor {
+  BackgroundColor White
+  BorderColor Black
+}
+
+actor "Client" as Client
+actor "Employé" as Employe
+actor "Chef d'agence" as Manager
+actor "Administrateur" as Admin
+
+rectangle "Système Bancaire (Django Project 2)" {
+  
+  ' Client actions
+  usecase "Consulter ses comptes" as UC_ConsulterComptes
+  usecase "Effectuer un virement" as UC_Virement
+  usecase "Gérer ses cartes bancaires" as UC_Cartes
+  usecase "Demander un crédit" as UC_DemanderCredit
+  usecase "Consulter ses notifications" as UC_Notifications
+  
+  ' Employé actions
+  usecase "Gérer les clients" as UC_GererClients
+  usecase "Ouvrir / Fermer des comptes" as UC_GererComptes
+  usecase "Traiter les transactions" as UC_TraiterTrans
+  
+  ' Chef d'agence actions
+  usecase "Gérer son agence" as UC_GererAgence
+  usecase "Gérer les employés" as UC_GererEmployes
+  usecase "Approuver les crédits" as UC_ApprouverCredit
+  usecase "Consulter les rapports et TDB" as UC_Rapports
+  
+  ' Admin actions
+  usecase "Gérer les utilisateurs" as UC_GererUsers
+  usecase "Configurer le système" as UC_ConfigSys
+  
+  ' Common
+  usecase "S'authentifier" as UC_Auth
+}
+
+Client -- UC_ConsulterComptes
+Client -- UC_Virement
+Client -- UC_Cartes
+Client -- UC_DemanderCredit
+Client -- UC_Notifications
+
+Employe -- UC_GererClients
+Employe -- UC_GererComptes
+Employe -- UC_TraiterTrans
+
+Manager -- UC_GererAgence
+Manager -- UC_GererEmployes
+Manager -- UC_ApprouverCredit
+Manager -- UC_Rapports
+
+Admin -- UC_GererUsers
+Admin -- UC_ConfigSys
+
+' Inheritance of rights (optional but implied by your models properties)
+' Admin can do what Manager does, Manager what Employee does, etc.
+' But for a clean diagram, we keep direct associations.
+
+' Authentication pointing right
+UC_ConsulterComptes ..> UC_Auth : <<include>>
+UC_Virement ..> UC_Auth : <<include>>
+UC_Cartes ..> UC_Auth : <<include>>
+UC_DemanderCredit ..> UC_Auth : <<include>>
+UC_Notifications ..> UC_Auth : <<include>>
+
+UC_GererClients ..> UC_Auth : <<include>>
+UC_GererComptes ..> UC_Auth : <<include>>
+UC_TraiterTrans ..> UC_Auth : <<include>>
+
+UC_GererAgence ..> UC_Auth : <<include>>
+UC_GererEmployes ..> UC_Auth : <<include>>
+UC_ApprouverCredit ..> UC_Auth : <<include>>
+UC_Rapports ..> UC_Auth : <<include>>
+
+UC_GererUsers ..> UC_Auth : <<include>>
+UC_ConfigSys ..> UC_Auth : <<include>>
+
+@enduml
