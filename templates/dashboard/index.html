@@ -1,0 +1,335 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load humanize %}
+
+{% block title %}Tableau de bord — Agent bancaire · {{ APP_NAME }}{% endblock %}
+
+{% block content %}
+<section class="maison-page maison-dashboard maison-dashboard--agent">
+
+    {# ============== EDITORIAL HEAD ============== #}
+    <header class="maison-page__head">
+        <div class="maison-page__eyebrow">
+            <span class="section-label">Tableau de bord &middot; Agent bancaire</span>
+            <span class="maison-page__date">{% now "l j F Y" %}</span>
+        </div>
+        <h1 class="maison-page__greeting">
+            Bonjour, {{ user.first_name|default:user.username }}.
+        </h1>
+        <p class="maison-page__lede">
+            <em>Activité courante de votre portefeuille &mdash; transactions, comptes et clientèle.</em>
+        </p>
+        <div class="rule rule--head"></div>
+    </header>
+
+    {# ============== KPI ROW ============== #}
+    <section class="maison-kpis" aria-label="Indicateurs clés">
+        <article class="maison-kpi">
+            <span class="section-label maison-kpi__label">Total des dépôts</span>
+            <p class="figure figure--currency maison-kpi__figure">
+                {{ total_balance|floatformat:0|intcomma }}<span class="maison-kpi__unit">MAD</span>
+            </p>
+            <span class="maison-kpi__caption">Encours consolidé</span>
+        </article>
+        <span class="maison-kpi__divider" aria-hidden="true"></span>
+
+        <article class="maison-kpi">
+            <span class="section-label maison-kpi__label">Transactions du mois</span>
+            <p class="figure maison-kpi__figure">{{ total_transactions|default:0|intcomma }}</p>
+            <span class="maison-kpi__caption">
+                {{ monthly_deposits|floatformat:0|intcomma }} dépôts &middot; {{ monthly_withdrawals|floatformat:0|intcomma }} retraits
+            </span>
+        </article>
+        <span class="maison-kpi__divider" aria-hidden="true"></span>
+
+        <article class="maison-kpi">
+            <span class="section-label maison-kpi__label">Clients actifs</span>
+            <p class="figure maison-kpi__figure">{{ total_customers|intcomma }}</p>
+            <span class="maison-kpi__caption">Portefeuille global</span>
+        </article>
+        <span class="maison-kpi__divider" aria-hidden="true"></span>
+
+        <article class="maison-kpi">
+            <span class="section-label maison-kpi__label">Comptes actifs</span>
+            <p class="figure maison-kpi__figure">{{ active_accounts|intcomma }}</p>
+            <span class="maison-kpi__caption">
+                sur {{ total_accounts|intcomma }} ouverts
+                {% if suspended_accounts %}&middot; {{ suspended_accounts }} suspendus{% endif %}
+            </span>
+        </article>
+    </section>
+
+    <div class="rule"></div>
+
+    {# ============== TWO COLUMNS : Transactions + Clients ============== #}
+    <section class="maison-split">
+
+        {# ---- LEFT : recent transactions ---- #}
+        <div class="maison-split__main">
+            <header class="maison-block__head">
+                <div>
+                    <span class="section-label">Transactions récentes</span>
+                    <p class="maison-block__title">Les dernières opérations enregistrées</p>
+                </div>
+                <a href="{% url 'transactions:list' %}" class="btn btn--ghost btn--sm">
+                    Voir le journal complet <i class="bi bi-arrow-right-short" aria-hidden="true"></i>
+                </a>
+            </header>
+
+            <div class="surface surface--flush">
+                <table class="data-table data-table--editorial">
+                    <thead>
+                        <tr>
+                            <th scope="col" class="section-label">Référence</th>
+                            <th scope="col" class="section-label">Type</th>
+                            <th scope="col" class="section-label data-table__num">Montant</th>
+                            <th scope="col" class="section-label">Compte</th>
+                            <th scope="col" class="section-label">Statut</th>
+                            <th scope="col" class="section-label">Quand</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for t in recent_transactions %}
+                        <tr>
+                            <td>
+                                <a href="{% url 'transactions:detail' t.pk %}" class="data-table__link font-mono">
+                                    {{ t.transaction_id|truncatechars:18 }}
+                                </a>
+                            </td>
+                            <td>
+                                {% if t.transaction_type == 'deposit' %}
+                                    <span class="tag tag--positive">{{ t.get_transaction_type_display }}</span>
+                                {% elif t.transaction_type == 'withdrawal' %}
+                                    <span class="tag tag--negative">{{ t.get_transaction_type_display }}</span>
+                                {% else %}
+                                    <span class="tag tag--neutral">{{ t.get_transaction_type_display }}</span>
+                                {% endif %}
+                            </td>
+                            <td class="data-table__num figure figure--inline">
+                                {{ t.amount|floatformat:2|intcomma }} <span class="data-table__unit">MAD</span>
+                            </td>
+                            <td class="font-mono data-table__muted">
+                                {{ t.source_account.account_number|default:t.destination_account.account_number }}
+                            </td>
+                            <td>
+                                {% if t.status == 'completed' %}
+                                    <span class="tag tag--positive">{{ t.get_status_display }}</span>
+                                {% elif t.status == 'pending' %}
+                                    <span class="tag tag--caution">{{ t.get_status_display }}</span>
+                                {% else %}
+                                    <span class="tag tag--negative">{{ t.get_status_display }}</span>
+                                {% endif %}
+                            </td>
+                            <td class="data-table__muted"><em>il y a {{ t.created_at|timesince }}</em></td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="6">
+                                <div class="empty-state empty-state--inline">
+                                    <i class="bi bi-inboxes" aria-hidden="true"></i>
+                                    <span>Aucune transaction enregistrée pour le moment.</span>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        {# ---- RIGHT : recent customers ---- #}
+        <aside class="maison-split__aside">
+            <header class="maison-block__head">
+                <div>
+                    <span class="section-label">Clients récents</span>
+                    <p class="maison-block__title">Derniers dossiers ouverts</p>
+                </div>
+                <a href="{% url 'customers:add' %}" class="btn btn--ghost btn--sm">
+                    <i class="bi bi-plus-lg" aria-hidden="true"></i> Nouveau
+                </a>
+            </header>
+
+            <ul class="maison-list maison-list--customers">
+                {% for c in recent_customers %}
+                <li class="maison-list__item">
+                    <div class="maison-list__primary">
+                        <a href="{% url 'customers:detail' c.pk %}" class="maison-list__name">{{ c.full_name }}</a>
+                        <span class="maison-list__meta font-mono">CIN &middot; {{ c.cin }}</span>
+                    </div>
+                    <span class="maison-list__date">
+                        <em>{{ c.registration_date|date:"d M Y" }}</em>
+                    </span>
+                </li>
+                {% empty %}
+                <li class="maison-list__item">
+                    <div class="empty-state empty-state--inline">
+                        <i class="bi bi-person-plus" aria-hidden="true"></i>
+                        <span>Aucun client enregistré récemment.</span>
+                    </div>
+                </li>
+                {% endfor %}
+            </ul>
+
+            <div class="rule"></div>
+
+            <a href="{% url 'customers:list' %}" class="btn btn--ghost btn--block">
+                Parcourir tous les clients <i class="bi bi-arrow-right-short" aria-hidden="true"></i>
+            </a>
+        </aside>
+
+    </section>
+
+    <div class="rule"></div>
+
+    {# ============== MONTHLY ACTIVITY BAND ============== #}
+    <section class="maison-activity" aria-label="Activité mensuelle">
+        <header class="maison-block__head">
+            <div>
+                <span class="section-label">Activité mensuelle</span>
+                <p class="maison-block__title"><em>Volumes consolidés du mois en cours.</em></p>
+            </div>
+        </header>
+
+        <div class="maison-activity__grid">
+            <article class="maison-activity__cell">
+                <span class="section-label">Dépôts</span>
+                <p class="figure figure--currency maison-activity__figure">
+                    {{ monthly_deposits|floatformat:2|intcomma }}<span class="maison-activity__unit">MAD</span>
+                </p>
+                <span class="maison-activity__caption">Entrées de fonds</span>
+            </article>
+            <span class="maison-activity__divider" aria-hidden="true"></span>
+            <article class="maison-activity__cell">
+                <span class="section-label">Retraits</span>
+                <p class="figure figure--currency maison-activity__figure">
+                    {{ monthly_withdrawals|floatformat:2|intcomma }}<span class="maison-activity__unit">MAD</span>
+                </p>
+                <span class="maison-activity__caption">Sorties de caisse</span>
+            </article>
+            <span class="maison-activity__divider" aria-hidden="true"></span>
+            <article class="maison-activity__cell">
+                <span class="section-label">Virements</span>
+                <p class="figure figure--currency maison-activity__figure">
+                    {{ monthly_transfers|floatformat:2|intcomma }}<span class="maison-activity__unit">MAD</span>
+                </p>
+                <span class="maison-activity__caption">Mouvements internes</span>
+            </article>
+        </div>
+
+        {% if account_type_labels %}
+        <div class="rule rule--soft"></div>
+        <div class="maison-activity__breakdown">
+            <span class="section-label">Répartition des comptes</span>
+            <ul class="maison-pills">
+                {% for label in account_type_labels %}
+                <li class="maison-pills__item">
+                    <span class="maison-pills__label">{{ label }}</span>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+    </section>
+
+</section>
+
+{# ============== Page-scoped editorial polish ============== #}
+<style>
+    .maison-page { padding: 36px clamp(20px, 4vw, 56px) 56px; max-width: 1440px; margin: 0 auto; color: #14181F; }
+    .maison-page__head { margin-bottom: 28px; }
+    .maison-page__eyebrow { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 14px; }
+    .maison-page__date { font-family: 'Fraunces', Georgia, serif; font-style: italic; font-size: 14px; color: #6B6B6B; letter-spacing: .01em; }
+    .maison-page__greeting { font-family: 'Fraunces', Georgia, serif; font-weight: 500; font-size: clamp(30px, 4vw, 40px); line-height: 1.1; letter-spacing: -.01em; margin: 0 0 8px; color: #14181F; }
+    .maison-page__lede { font-family: 'Fraunces', Georgia, serif; font-size: 16px; color: #5C5C5C; margin: 0 0 22px; }
+    .rule { height: 1px; background: rgba(20,24,31,.12); border: 0; margin: 28px 0; }
+    .rule--head { margin-top: 22px; margin-bottom: 0; }
+    .rule--soft { background: rgba(20,24,31,.07); margin: 22px 0; }
+
+    /* KPI row */
+    .maison-kpis { display: grid; grid-template-columns: 1fr auto 1fr auto 1fr auto 1fr; gap: 20px 28px; align-items: stretch; padding: 28px 0 4px; }
+    .maison-kpi { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+    .maison-kpi__label { color: #6B6B6B; }
+    .maison-kpi__figure { font-family: 'Fraunces', Georgia, serif; font-weight: 500; font-size: clamp(34px, 4.2vw, 52px); line-height: 1; letter-spacing: -.02em; font-variant-numeric: tabular-nums; margin: 0; color: #14181F; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+    .maison-kpi__unit { font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 500; letter-spacing: .12em; color: #8A8A8A; text-transform: uppercase; }
+    .maison-kpi__caption { font-family: 'Fraunces', Georgia, serif; font-style: italic; font-size: 13px; color: #6B6B6B; }
+    .maison-kpi__divider { width: 1px; background: rgba(20,24,31,.12); align-self: stretch; }
+    @media (max-width: 992px) { .maison-kpis { grid-template-columns: 1fr 1fr; } .maison-kpi__divider { display: none; } }
+
+    /* Two-column split */
+    .maison-split { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); gap: 48px; }
+    @media (max-width: 1100px) { .maison-split { grid-template-columns: 1fr; gap: 32px; } }
+
+    .maison-block__head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 16px; }
+    .maison-block__title { font-family: 'Fraunces', Georgia, serif; font-style: italic; font-size: 17px; color: #3B3B3B; margin: 4px 0 0; }
+
+    /* Surface used as flush container around table */
+    .surface { background: #FFFFFF; border: 1px solid rgba(20,24,31,.08); border-radius: 6px; }
+    .surface--flush { padding: 0; overflow: hidden; }
+
+    /* Data table */
+    .data-table { width: 100%; border-collapse: collapse; }
+    .data-table--editorial thead th { padding: 14px 18px; border-bottom: 1px solid rgba(20,24,31,.12); color: #7A7A7A; font-family: 'Onest', sans-serif; font-size: 10.5px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; text-align: left; }
+    .data-table--editorial tbody td { padding: 16px 18px; border-bottom: 1px solid rgba(20,24,31,.06); font-size: 14px; vertical-align: middle; }
+    .data-table--editorial tbody tr:last-child td { border-bottom: 0; }
+    .data-table--editorial tbody tr:hover { background: rgba(247,244,237,.45); }
+    .data-table__num { text-align: right; font-variant-numeric: tabular-nums; }
+    .data-table__link { color: #14181F; text-decoration: none; border-bottom: 1px dotted rgba(20,24,31,.3); }
+    .data-table__link:hover { border-bottom-color: var(--accent, #14181F); color: var(--accent, #14181F); }
+    .data-table__muted { color: #6B6B6B; font-size: 13px; }
+    .data-table__unit { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: #8A8A8A; letter-spacing: .1em; }
+    .figure--inline { font-family: 'Fraunces', Georgia, serif; font-weight: 500; font-variant-numeric: tabular-nums; }
+
+    /* Tags */
+    .tag { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border: 1px solid currentColor; border-radius: 999px; font-family: 'Onest', sans-serif; font-size: 10.5px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; background: transparent; }
+    .tag--positive { color: #2F6A4E; background: rgba(47,106,78,.08); border-color: rgba(47,106,78,.3); }
+    .tag--negative { color: #8E2B2B; background: rgba(142,43,43,.08); border-color: rgba(142,43,43,.3); }
+    .tag--caution { color: #8A5A18; background: rgba(138,90,24,.08); border-color: rgba(138,90,24,.3); }
+    .tag--neutral { color: #4A4A4A; background: rgba(74,74,74,.06); border-color: rgba(74,74,74,.25); }
+
+    /* Customers list */
+    .maison-list { list-style: none; padding: 0; margin: 0; }
+    .maison-list__item { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 14px 0; border-bottom: 1px solid rgba(20,24,31,.07); }
+    .maison-list__item:last-child { border-bottom: 0; }
+    .maison-list__primary { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+    .maison-list__name { font-family: 'Fraunces', Georgia, serif; font-size: 17px; font-weight: 500; color: #14181F; text-decoration: none; }
+    .maison-list__name:hover { color: var(--accent, #14181F); }
+    .maison-list__meta { font-size: 11.5px; color: #7A7A7A; letter-spacing: .04em; }
+    .maison-list__date { font-family: 'Fraunces', Georgia, serif; font-size: 13px; color: #6B6B6B; white-space: nowrap; }
+
+    /* Empty state */
+    .empty-state { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 28px 16px; color: #7A7A7A; text-align: center; font-family: 'Fraunces', Georgia, serif; font-style: italic; }
+    .empty-state i { font-size: 26px; color: #B5B5B5; }
+    .empty-state--inline { padding: 22px 14px; }
+
+    /* Buttons */
+    .btn--ghost { background: transparent; border: 1px solid rgba(20,24,31,.18); color: #14181F; padding: 8px 14px; border-radius: 4px; font-family: 'Onest', sans-serif; font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; transition: all .18s ease; }
+    .btn--ghost:hover { border-color: var(--accent, #14181F); color: var(--accent, #14181F); background: rgba(20,24,31,.02); }
+    .btn--sm { padding: 6px 11px; font-size: 11px; }
+    .btn--block { display: flex; justify-content: center; width: 100%; }
+
+    /* Activity band */
+    .maison-activity__grid { display: grid; grid-template-columns: 1fr auto 1fr auto 1fr; gap: 24px; align-items: stretch; padding: 8px 0; }
+    .maison-activity__cell { display: flex; flex-direction: column; gap: 10px; }
+    .maison-activity__figure { font-family: 'Fraunces', Georgia, serif; font-weight: 500; font-size: clamp(28px, 3.4vw, 42px); line-height: 1; letter-spacing: -.02em; font-variant-numeric: tabular-nums; margin: 0; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+    .maison-activity__unit { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #8A8A8A; letter-spacing: .12em; text-transform: uppercase; }
+    .maison-activity__caption { font-family: 'Fraunces', Georgia, serif; font-style: italic; font-size: 13px; color: #6B6B6B; }
+    .maison-activity__divider { width: 1px; background: rgba(20,24,31,.12); }
+    @media (max-width: 900px) { .maison-activity__grid { grid-template-columns: 1fr; } .maison-activity__divider { display: none; } }
+
+    .maison-activity__breakdown { display: flex; flex-direction: column; gap: 12px; }
+    .maison-pills { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 10px; }
+    .maison-pills__item { display: inline-flex; gap: 10px; align-items: baseline; padding: 8px 14px; border: 1px solid rgba(20,24,31,.12); border-radius: 4px; background: #FBFAF6; }
+    .maison-pills__label { font-family: 'Fraunces', Georgia, serif; font-size: 13px; color: #3B3B3B; }
+    .maison-pills__value { font-size: 12px; color: #14181F; font-weight: 500; }
+
+    .section-label { display: inline-block; font-family: 'Onest', sans-serif; font-size: 10.5px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #7A7A7A; }
+
+    /* Role accent (agent bancaire = emerald) */
+    body[data-role="employee"] .maison-dashboard--agent,
+    body[data-role="agent_bancaire"] .maison-dashboard--agent {
+        --accent: #2F6A4E;
+    }
+    .maison-dashboard--agent { --accent: #2F6A4E; }
+    .maison-dashboard--agent .maison-page__greeting::after { content: ""; display: inline-block; width: 8px; height: 8px; margin-left: 10px; background: var(--accent); border-radius: 50%; vertical-align: middle; }
+</style>
+{% endblock %}

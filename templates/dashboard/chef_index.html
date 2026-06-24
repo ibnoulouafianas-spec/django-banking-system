@@ -1,0 +1,276 @@
+{% extends 'base.html' %}
+{% load humanize %}
+
+{% block title %}Tableau de bord — Chef d'agence{% endblock %}
+
+{% block content %}
+<section class="maison-page maison-dashboard maison-dashboard--chef">
+
+    {# ============== EDITORIAL HEAD ============== #}
+    <header class="maison-page__head">
+        <div class="maison-page__eyebrow">
+            <span class="section-label">30 derniers jours &middot; Chef d'agence</span>
+            <span class="maison-page__date">{% now "l j F Y" %}</span>
+        </div>
+        <h1 class="maison-page__greeting">
+            Bonjour, {{ user.first_name|default:user.username }}.
+        </h1>
+        <p class="maison-page__lede"><em>Pilotage de l'agence sur les trente derniers jours.</em></p>
+        <div class="rule rule--head"></div>
+    </header>
+
+    {# ============== KPI ROW ============== #}
+    <section class="maison-kpis" aria-label="Indicateurs clés">
+        <article class="maison-kpi">
+            <span class="section-label maison-kpi__label">Total balance</span>
+            <p class="figure figure--currency maison-kpi__figure">
+                {{ total_balance|floatformat:0|intcomma }}<span class="maison-kpi__unit">MAD</span>
+            </p>
+            <span class="maison-kpi__caption">Encours sous gestion</span>
+        </article>
+        <span class="maison-kpi__divider" aria-hidden="true"></span>
+
+        <article class="maison-kpi">
+            <span class="section-label maison-kpi__label">Transactions</span>
+            <p class="figure maison-kpi__figure">{{ transactions_30d|intcomma }}</p>
+            <span class="maison-kpi__caption">
+                {{ deposits_30d|floatformat:0|intcomma }} dépôts &middot; {{ withdrawals_30d|floatformat:0|intcomma }} retraits
+            </span>
+        </article>
+        <span class="maison-kpi__divider" aria-hidden="true"></span>
+
+        <article class="maison-kpi">
+            <span class="section-label maison-kpi__label">Clients actifs</span>
+            <p class="figure maison-kpi__figure">{{ active_customers|intcomma }}</p>
+            <span class="maison-kpi__caption">Portefeuille agence</span>
+        </article>
+        <span class="maison-kpi__divider" aria-hidden="true"></span>
+
+        <article class="maison-kpi">
+            <span class="section-label maison-kpi__label">Nouveaux clients</span>
+            <p class="figure maison-kpi__figure">
+                {{ new_customers_30d|intcomma }}
+                <span class="maison-kpi__delta maison-kpi__delta--up">&plus;{{ new_customers_30d }}</span>
+            </p>
+            <span class="maison-kpi__caption"><em>sur les 30 derniers jours</em></span>
+        </article>
+    </section>
+
+    <div class="rule"></div>
+
+    {# ============== TWO COLUMNS : Approvals + Credits ============== #}
+    <section class="maison-split">
+
+        {# ---- LEFT : sensitive operations to validate ---- #}
+        <div class="maison-split__main">
+            <header class="maison-block__head">
+                <div>
+                    <span class="section-label">Opérations sensibles à valider</span>
+                    <p class="maison-block__title">
+                        {% if pending_approvals %}
+                            <em>{{ pending_approvals }} en attente de votre signature.</em>
+                        {% else %}
+                            <em>File vide &mdash; rien ne requiert votre attention.</em>
+                        {% endif %}
+                    </p>
+                </div>
+                <a href="{% url 'transactions:approval_queue' %}" class="btn btn--ghost btn--sm">
+                    File complète <i class="bi bi-arrow-right-short" aria-hidden="true"></i>
+                </a>
+            </header>
+
+            <div class="surface surface--flush">
+                <table class="data-table data-table--editorial">
+                    <thead>
+                        <tr>
+                            <th scope="col" class="section-label">Référence</th>
+                            <th scope="col" class="section-label">Demandeur</th>
+                            <th scope="col" class="section-label data-table__num">Montant</th>
+                            <th scope="col" class="section-label">Quand</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for a in recent_approvals %}
+                        <tr>
+                            <td>
+                                <a href="{% url 'transactions:detail' a.transaction.pk %}" class="data-table__link font-mono">
+                                    {{ a.transaction.transaction_id|truncatechars:22 }}
+                                </a>
+                                <div class="data-table__sub">{{ a.transaction.get_transaction_type_display }}</div>
+                            </td>
+                            <td class="data-table__muted">{{ a.requested_by|default:"&mdash;" }}</td>
+                            <td class="data-table__num figure figure--inline">
+                                {{ a.transaction.amount|floatformat:2|intcomma }}
+                                <span class="data-table__unit">MAD</span>
+                            </td>
+                            <td class="data-table__muted"><em>il y a {{ a.created_at|timesince }}</em></td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="4">
+                                <div class="empty-state empty-state--inline">
+                                    <i class="bi bi-check2-circle" aria-hidden="true"></i>
+                                    <span>Aucune opération en attente. <em>Tout est validé.</em></span>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        {# ---- RIGHT : Credits & risks ---- #}
+        <aside class="maison-split__aside">
+            <header class="maison-block__head">
+                <div>
+                    <span class="section-label">Crédits &amp; risques</span>
+                    <p class="maison-block__title"><em>Dossiers à surveiller cette semaine.</em></p>
+                </div>
+            </header>
+
+            <div class="maison-risk">
+                <article class="maison-risk__cell">
+                    <span class="section-label">En analyse</span>
+                    <p class="figure maison-risk__figure">{{ credits_pending|default:0 }}</p>
+                    <span class="maison-risk__caption">Dossiers en cours d'instruction</span>
+                </article>
+                <div class="rule rule--soft"></div>
+                <article class="maison-risk__cell">
+                    <span class="section-label">Risque élevé / critique</span>
+                    <p class="figure maison-risk__figure maison-risk__figure--alert">{{ credits_high_risk|default:0 }}</p>
+                    <span class="maison-risk__caption"><em>Attention immédiate requise.</em></span>
+                </article>
+            </div>
+
+            <div class="rule"></div>
+
+            <div class="maison-stack">
+                <a href="{% url 'credits:risk_dashboard' %}" class="btn btn--primary btn--block">
+                    Ouvrir le tableau de risques
+                    <i class="bi bi-arrow-right-short" aria-hidden="true"></i>
+                </a>
+                <a href="{% url 'transactions:approval_queue' %}" class="btn btn--ghost btn--block">
+                    Valider les opérations en attente ({{ pending_approvals|default:0 }})
+                </a>
+            </div>
+        </aside>
+
+    </section>
+
+    <div class="rule"></div>
+
+    {# ============== BOTTOM BAND : VIP + supervision ============== #}
+    <section class="maison-footband">
+        <article class="maison-footband__cell">
+            <span class="section-label">Clientèle VIP</span>
+            <p class="figure maison-footband__figure">{{ vip_count|default:0 }}</p>
+            <p class="maison-footband__caption">
+                <em>Comptes patrimoniaux suivis personnellement.</em>
+            </p>
+            <a href="{% url 'branches:vip_customers' %}" class="btn btn--ghost btn--sm">
+                Voir le portefeuille VIP <i class="bi bi-arrow-right-short" aria-hidden="true"></i>
+            </a>
+        </article>
+
+        <span class="maison-footband__divider" aria-hidden="true"></span>
+
+        <article class="maison-footband__cell">
+            <span class="section-label">Supervision d'équipe</span>
+            <p class="maison-footband__caption">
+                <em>Suivi des collaborateurs &mdash; performance et activité quotidienne.</em>
+            </p>
+            <a href="{% url 'branches:team' %}" class="btn btn--ghost btn--sm">
+                Superviser les équipes <i class="bi bi-arrow-right-short" aria-hidden="true"></i>
+            </a>
+        </article>
+    </section>
+
+</section>
+
+{# ============== Page-scoped editorial polish ============== #}
+<style>
+    .maison-page { padding: 36px clamp(20px, 4vw, 56px) 56px; max-width: 1440px; margin: 0 auto; color: #14181F; }
+    .maison-page__head { margin-bottom: 28px; }
+    .maison-page__eyebrow { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 14px; }
+    .maison-page__date { font-family: 'Fraunces', Georgia, serif; font-style: italic; font-size: 14px; color: #6B6B6B; }
+    .maison-page__greeting { font-family: 'Fraunces', Georgia, serif; font-weight: 500; font-size: clamp(30px, 4vw, 40px); line-height: 1.1; letter-spacing: -.01em; margin: 0 0 8px; color: #14181F; }
+    .maison-page__lede { font-family: 'Fraunces', Georgia, serif; font-size: 16px; color: #5C5C5C; margin: 0 0 22px; }
+    .rule { height: 1px; background: rgba(20,24,31,.12); border: 0; margin: 28px 0; }
+    .rule--head { margin-top: 22px; margin-bottom: 0; }
+    .rule--soft { background: rgba(20,24,31,.07); margin: 18px 0; }
+
+    .section-label { display: inline-block; font-family: 'Onest', sans-serif; font-size: 10.5px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #7A7A7A; }
+
+    /* KPIs */
+    .maison-kpis { display: grid; grid-template-columns: 1fr auto 1fr auto 1fr auto 1fr; gap: 20px 28px; align-items: stretch; padding: 28px 0 4px; }
+    .maison-kpi { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+    .maison-kpi__label { color: #6B6B6B; }
+    .maison-kpi__figure { font-family: 'Fraunces', Georgia, serif; font-weight: 500; font-size: clamp(34px, 4.2vw, 52px); line-height: 1; letter-spacing: -.02em; font-variant-numeric: tabular-nums; margin: 0; color: #14181F; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+    .maison-kpi__unit { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #8A8A8A; letter-spacing: .12em; text-transform: uppercase; font-weight: 500; }
+    .maison-kpi__caption { font-family: 'Fraunces', Georgia, serif; font-style: italic; font-size: 13px; color: #6B6B6B; }
+    .maison-kpi__divider { width: 1px; background: rgba(20,24,31,.12); align-self: stretch; }
+    .maison-kpi__delta { font-family: 'JetBrains Mono', monospace; font-size: 11.5px; padding: 2px 8px; border-radius: 999px; letter-spacing: .04em; }
+    .maison-kpi__delta--up { color: #2F6A4E; background: rgba(47,106,78,.10); }
+    @media (max-width: 992px) { .maison-kpis { grid-template-columns: 1fr 1fr; } .maison-kpi__divider { display: none; } }
+
+    /* Split layout */
+    .maison-split { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 48px; }
+    @media (max-width: 1100px) { .maison-split { grid-template-columns: 1fr; gap: 32px; } }
+
+    .maison-block__head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 16px; }
+    .maison-block__title { font-family: 'Fraunces', Georgia, serif; font-style: italic; font-size: 17px; color: #3B3B3B; margin: 4px 0 0; }
+
+    /* Surface + tables */
+    .surface { background: #FFFFFF; border: 1px solid rgba(20,24,31,.08); border-radius: 6px; }
+    .surface--flush { padding: 0; overflow: hidden; }
+    .data-table { width: 100%; border-collapse: collapse; }
+    .data-table--editorial thead th { padding: 14px 18px; border-bottom: 1px solid rgba(20,24,31,.12); color: #7A7A7A; font-family: 'Onest', sans-serif; font-size: 10.5px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; text-align: left; }
+    .data-table--editorial tbody td { padding: 16px 18px; border-bottom: 1px solid rgba(20,24,31,.06); font-size: 14px; vertical-align: middle; }
+    .data-table--editorial tbody tr:last-child td { border-bottom: 0; }
+    .data-table--editorial tbody tr:hover { background: rgba(247,244,237,.45); }
+    .data-table__num { text-align: right; font-variant-numeric: tabular-nums; }
+    .data-table__link { color: #14181F; text-decoration: none; border-bottom: 1px dotted rgba(20,24,31,.3); }
+    .data-table__link:hover { border-bottom-color: var(--accent, #B48A2B); color: var(--accent, #B48A2B); }
+    .data-table__muted { color: #6B6B6B; font-size: 13px; }
+    .data-table__sub { font-family: 'Fraunces', Georgia, serif; font-style: italic; font-size: 12px; color: #7A7A7A; margin-top: 3px; }
+    .data-table__unit { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: #8A8A8A; letter-spacing: .1em; }
+    .figure--inline { font-family: 'Fraunces', Georgia, serif; font-weight: 500; font-variant-numeric: tabular-nums; }
+
+    /* Empty state */
+    .empty-state { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 32px 16px; color: #6B6B6B; text-align: center; font-family: 'Fraunces', Georgia, serif; font-style: italic; }
+    .empty-state i { font-size: 28px; color: #B48A2B; }
+    .empty-state--inline { padding: 26px 14px; }
+
+    /* Risk panel */
+    .maison-risk { display: flex; flex-direction: column; gap: 0; padding: 22px 24px; background: #FBF8F0; border: 1px solid rgba(180,138,43,.18); border-radius: 6px; }
+    .maison-risk__cell { display: flex; flex-direction: column; gap: 8px; padding: 8px 0; }
+    .maison-risk__figure { font-family: 'Fraunces', Georgia, serif; font-weight: 500; font-size: clamp(36px, 4vw, 48px); line-height: 1; letter-spacing: -.02em; font-variant-numeric: tabular-nums; margin: 0; }
+    .maison-risk__figure--alert { color: #8E2B2B; }
+    .maison-risk__caption { font-family: 'Fraunces', Georgia, serif; font-style: italic; font-size: 13px; color: #6B6B6B; }
+
+    /* Stack */
+    .maison-stack { display: flex; flex-direction: column; gap: 10px; }
+
+    /* Buttons */
+    .btn--ghost { background: transparent; border: 1px solid rgba(20,24,31,.18); color: #14181F; padding: 8px 14px; border-radius: 4px; font-family: 'Onest', sans-serif; font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; transition: all .18s ease; }
+    .btn--ghost:hover { border-color: var(--accent, #B48A2B); color: var(--accent, #B48A2B); background: rgba(180,138,43,.04); }
+    .btn--primary { background: #14181F; color: #F7F4ED; border: 1px solid #14181F; padding: 10px 18px; border-radius: 4px; font-family: 'Onest', sans-serif; font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 8px; transition: all .18s ease; }
+    .btn--primary:hover { background: var(--accent, #B48A2B); border-color: var(--accent, #B48A2B); color: #14181F; }
+    .btn--sm { padding: 6px 11px; font-size: 11px; }
+    .btn--block { display: flex; justify-content: center; width: 100%; }
+
+    /* Footband */
+    .maison-footband { display: grid; grid-template-columns: 1fr auto 1fr; gap: 32px; align-items: stretch; padding: 8px 0; }
+    .maison-footband__cell { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
+    .maison-footband__figure { font-family: 'Fraunces', Georgia, serif; font-weight: 500; font-size: clamp(40px, 4.5vw, 56px); line-height: 1; letter-spacing: -.02em; font-variant-numeric: tabular-nums; margin: 0; color: #14181F; }
+    .maison-footband__caption { font-family: 'Fraunces', Georgia, serif; font-style: italic; font-size: 14px; color: #5C5C5C; margin: 0; max-width: 38ch; }
+    .maison-footband__divider { width: 1px; background: rgba(20,24,31,.12); }
+    @media (max-width: 900px) { .maison-footband { grid-template-columns: 1fr; } .maison-footband__divider { display: none; } }
+
+    /* Role accent — chef d'agence = gold */
+    .maison-dashboard--chef { --accent: #B48A2B; }
+    body[data-role="chef_agence"] .maison-dashboard--chef { --accent: #B48A2B; }
+    .maison-dashboard--chef .maison-page__greeting::after { content: ""; display: inline-block; width: 8px; height: 8px; margin-left: 10px; background: var(--accent); border-radius: 50%; vertical-align: middle; }
+</style>
+{% endblock %}

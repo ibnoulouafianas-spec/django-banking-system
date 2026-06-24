@@ -1,0 +1,319 @@
+{% extends 'base.html' %}
+{% load humanize %}
+
+{% block title %}Tableau de bord — Administrateur{% endblock %}
+
+{% block content %}
+<section class="maison-page maison-dashboard maison-dashboard--admin">
+
+    {# ============== EDITORIAL HEAD ============== #}
+    <header class="maison-page__head">
+        <div class="maison-page__eyebrow">
+            <span class="section-label">Administration système &middot; Pilotage global</span>
+            <span class="maison-page__date">{% now "l j F Y" %}</span>
+        </div>
+        <h1 class="maison-page__greeting">
+            Bonjour, {{ user.first_name|default:user.username }}.
+        </h1>
+        <p class="maison-page__lede"><em>Santé du système, audit et activité consolidée de l'institution.</em></p>
+
+        <div class="maison-page__actions">
+            <a href="{% url 'core:reporting_global' %}" class="btn btn--ghost btn--sm">
+                <i class="bi bi-bar-chart-line" aria-hidden="true"></i> Reporting global
+            </a>
+            <form method="post" action="{% url 'core:backup_create' %}" class="m-0 d-inline">
+                {% csrf_token %}
+                <button type="submit" class="btn btn--primary btn--sm">
+                    <i class="bi bi-cloud-arrow-up" aria-hidden="true"></i> Lancer une sauvegarde
+                </button>
+            </form>
+        </div>
+
+        <div class="rule rule--head"></div>
+    </header>
+
+    {# ============== KPI ROW ============== #}
+    <section class="maison-kpis" aria-label="Indicateurs systèmes">
+        <article class="maison-kpi">
+            <span class="section-label maison-kpi__label">Employés</span>
+            <p class="figure maison-kpi__figure">{{ total_employees|intcomma }}</p>
+            <span class="maison-kpi__caption">Comptes collaborateurs</span>
+        </article>
+        <span class="maison-kpi__divider" aria-hidden="true"></span>
+
+        <article class="maison-kpi">
+            <span class="section-label maison-kpi__label">Clients</span>
+            <p class="figure maison-kpi__figure">
+                {{ active_customers|intcomma }}<span class="maison-kpi__suffix">/ {{ total_customers|intcomma }}</span>
+            </p>
+            <span class="maison-kpi__caption"><em>actifs / total</em></span>
+        </article>
+        <span class="maison-kpi__divider" aria-hidden="true"></span>
+
+        <article class="maison-kpi">
+            <span class="section-label maison-kpi__label">Agences</span>
+            <p class="figure maison-kpi__figure">{{ total_branches|intcomma }}</p>
+            <span class="maison-kpi__caption">Points de service en réseau</span>
+        </article>
+        <span class="maison-kpi__divider" aria-hidden="true"></span>
+
+        <article class="maison-kpi">
+            <span class="section-label maison-kpi__label">Rôles</span>
+            <p class="figure maison-kpi__figure">{{ role_count|intcomma }}</p>
+            <span class="maison-kpi__caption"><em>{{ permission_count|intcomma }} permissions définies</em></span>
+        </article>
+    </section>
+
+    {# ============== SECONDARY METRICS ============== #}
+    <div class="rule rule--soft"></div>
+    <section class="maison-secondary">
+        <div class="maison-secondary__cell">
+            <span class="section-label">Comptes bancaires</span>
+            <p class="figure figure--inline maison-secondary__figure">{{ total_accounts|intcomma }}</p>
+        </div>
+        <span class="maison-secondary__divider" aria-hidden="true"></span>
+        <div class="maison-secondary__cell">
+            <span class="section-label">Total des dépôts</span>
+            <p class="figure figure--inline maison-secondary__figure">
+                {{ total_balance|floatformat:0|intcomma }}<span class="maison-secondary__unit">MAD</span>
+            </p>
+        </div>
+        <span class="maison-secondary__divider" aria-hidden="true"></span>
+        <div class="maison-secondary__cell">
+            <span class="section-label">Transactions / 30j</span>
+            <p class="figure figure--inline maison-secondary__figure">
+                {{ total_transactions|intcomma }}<span class="maison-secondary__suffix">/ {{ transactions_30d|intcomma }}</span>
+            </p>
+        </div>
+        <span class="maison-secondary__divider" aria-hidden="true"></span>
+        <div class="maison-secondary__cell">
+            <span class="section-label">Cartes</span>
+            <p class="figure figure--inline maison-secondary__figure">
+                {{ total_cards|intcomma }}<span class="maison-secondary__suffix maison-secondary__suffix--alert">/ {{ blocked_cards|intcomma }} bloquées</span>
+            </p>
+        </div>
+        <span class="maison-secondary__divider" aria-hidden="true"></span>
+        <div class="maison-secondary__cell">
+            <span class="section-label">Crédits</span>
+            <p class="figure figure--inline maison-secondary__figure">{{ total_credits|intcomma }}</p>
+        </div>
+    </section>
+
+    <div class="rule"></div>
+
+    {# ============== QUICK ACCESS ============== #}
+    <section class="maison-quick" aria-label="Accès rapide">
+        <header class="maison-block__head">
+            <div>
+                <span class="section-label">Accès rapide</span>
+                <p class="maison-block__title"><em>Modules d'administration et de contrôle.</em></p>
+            </div>
+        </header>
+
+        <div class="maison-quick__grid">
+            <a href="{% url 'employees:list' %}" class="maison-quick__card">
+                <i class="bi bi-person-badge" aria-hidden="true"></i>
+                <span class="maison-quick__label">Utilisateurs</span>
+                <span class="maison-quick__hint"><em>Gérer les collaborateurs</em></span>
+            </a>
+            <a href="{% url 'core:role_list' %}" class="maison-quick__card">
+                <i class="bi bi-shield-fill-check" aria-hidden="true"></i>
+                <span class="maison-quick__label">Rôles</span>
+                <span class="maison-quick__hint"><em>{{ role_count }} définis</em></span>
+            </a>
+            <a href="{% url 'core:permission_list' %}" class="maison-quick__card">
+                <i class="bi bi-key" aria-hidden="true"></i>
+                <span class="maison-quick__label">Permissions</span>
+                <span class="maison-quick__hint"><em>{{ permission_count }} en catalogue</em></span>
+            </a>
+            <a href="{% url 'core:config_list' %}" class="maison-quick__card">
+                <i class="bi bi-sliders" aria-hidden="true"></i>
+                <span class="maison-quick__label">Configuration</span>
+                <span class="maison-quick__hint"><em>Paramètres du système</em></span>
+            </a>
+            <a href="{% url 'core:audit_log' %}" class="maison-quick__card">
+                <i class="bi bi-journal-text" aria-hidden="true"></i>
+                <span class="maison-quick__label">Audit</span>
+                <span class="maison-quick__hint"><em>Journal des opérations</em></span>
+            </a>
+            <a href="{% url 'core:backup_list' %}" class="maison-quick__card">
+                <i class="bi bi-cloud-arrow-up" aria-hidden="true"></i>
+                <span class="maison-quick__label">Sauvegardes</span>
+                <span class="maison-quick__hint"><em>Archives système</em></span>
+            </a>
+        </div>
+    </section>
+
+    <div class="rule"></div>
+
+    {# ============== TWO COLUMNS : Audit + Backups ============== #}
+    <section class="maison-split">
+
+        {# ---- LEFT : recent audit logs ---- #}
+        <div class="maison-split__main">
+            <header class="maison-block__head">
+                <div>
+                    <span class="section-label">Activité récente &middot; Audit</span>
+                    <p class="maison-block__title"><em>Trace chronologique des actions sensibles.</em></p>
+                </div>
+                <a href="{% url 'core:audit_log' %}" class="btn btn--ghost btn--sm">
+                    Journal complet <i class="bi bi-arrow-right-short" aria-hidden="true"></i>
+                </a>
+            </header>
+
+            <ul class="maison-log">
+                {% for log in recent_logs %}
+                <li class="maison-log__item">
+                    <span class="maison-log__time font-mono">{{ log.timestamp|date:"d/m/Y H:i" }}</span>
+                    <span class="maison-log__user">{{ log.user|default:"&mdash;" }}</span>
+                    <code class="maison-log__action font-mono">{{ log.action }}</code>
+                </li>
+                {% empty %}
+                <li class="maison-log__item maison-log__item--empty">
+                    <div class="empty-state empty-state--inline">
+                        <i class="bi bi-journal" aria-hidden="true"></i>
+                        <span>Aucune activité enregistrée.</span>
+                    </div>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+
+        {# ---- RIGHT : recent backups ---- #}
+        <aside class="maison-split__aside">
+            <header class="maison-block__head">
+                <div>
+                    <span class="section-label">Sauvegardes</span>
+                    <p class="maison-block__title"><em>Archives récentes du système.</em></p>
+                </div>
+                <a href="{% url 'core:backup_list' %}" class="btn btn--ghost btn--sm">
+                    Historique <i class="bi bi-arrow-right-short" aria-hidden="true"></i>
+                </a>
+            </header>
+
+            <ul class="maison-backup">
+                {% for b in recent_backups %}
+                <li class="maison-backup__item">
+                    <div class="maison-backup__primary">
+                        <code class="maison-backup__file font-mono">{{ b.filename }}</code>
+                        <span class="maison-backup__time"><em>{{ b.created_at|date:"d/m/Y H:i" }}</em></span>
+                    </div>
+                    {% if b.status == 'success' %}
+                        <span class="tag tag--positive">{{ b.get_status_display }}</span>
+                    {% elif b.status == 'failed' %}
+                        <span class="tag tag--negative">{{ b.get_status_display }}</span>
+                    {% else %}
+                        <span class="tag tag--caution">{{ b.get_status_display }}</span>
+                    {% endif %}
+                </li>
+                {% empty %}
+                <li class="maison-backup__item maison-backup__item--empty">
+                    <div class="empty-state empty-state--inline">
+                        <i class="bi bi-cloud-slash" aria-hidden="true"></i>
+                        <span>Aucune sauvegarde enregistrée.</span>
+                    </div>
+                </li>
+                {% endfor %}
+            </ul>
+        </aside>
+
+    </section>
+
+</section>
+
+{# ============== Page-scoped editorial polish ============== #}
+<style>
+    .maison-page { padding: 36px clamp(20px, 4vw, 56px) 56px; max-width: 1440px; margin: 0 auto; color: #14181F; }
+    .maison-page__head { margin-bottom: 28px; }
+    .maison-page__eyebrow { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 14px; }
+    .maison-page__date { font-family: 'Fraunces', Georgia, serif; font-style: italic; font-size: 14px; color: #6B6B6B; }
+    .maison-page__greeting { font-family: 'Fraunces', Georgia, serif; font-weight: 500; font-size: clamp(30px, 4vw, 40px); line-height: 1.1; letter-spacing: -.01em; margin: 0 0 8px; color: #14181F; }
+    .maison-page__lede { font-family: 'Fraunces', Georgia, serif; font-size: 16px; color: #5C5C5C; margin: 0 0 18px; }
+    .maison-page__actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
+    .rule { height: 1px; background: rgba(20,24,31,.12); border: 0; margin: 28px 0; }
+    .rule--head { margin-top: 22px; margin-bottom: 0; }
+    .rule--soft { background: rgba(20,24,31,.07); margin: 18px 0; }
+
+    .section-label { display: inline-block; font-family: 'Onest', sans-serif; font-size: 10.5px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #7A7A7A; }
+
+    /* KPIs */
+    .maison-kpis { display: grid; grid-template-columns: 1fr auto 1fr auto 1fr auto 1fr; gap: 20px 28px; align-items: stretch; padding: 28px 0 4px; }
+    .maison-kpi { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+    .maison-kpi__label { color: #6B6B6B; }
+    .maison-kpi__figure { font-family: 'Fraunces', Georgia, serif; font-weight: 500; font-size: clamp(34px, 4.2vw, 52px); line-height: 1; letter-spacing: -.02em; font-variant-numeric: tabular-nums; margin: 0; color: #14181F; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+    .maison-kpi__suffix { font-family: 'Fraunces', Georgia, serif; font-style: italic; font-weight: 400; font-size: 18px; color: #8A8A8A; }
+    .maison-kpi__caption { font-family: 'Fraunces', Georgia, serif; font-style: italic; font-size: 13px; color: #6B6B6B; }
+    .maison-kpi__divider { width: 1px; background: rgba(20,24,31,.12); align-self: stretch; }
+    @media (max-width: 992px) { .maison-kpis { grid-template-columns: 1fr 1fr; } .maison-kpi__divider { display: none; } }
+
+    /* Secondary metrics row */
+    .maison-secondary { display: grid; grid-template-columns: 1fr auto 1fr auto 1fr auto 1fr auto 1fr; gap: 18px 24px; align-items: center; padding: 6px 0; }
+    .maison-secondary__cell { display: flex; flex-direction: column; gap: 6px; }
+    .maison-secondary__figure { font-family: 'Fraunces', Georgia, serif; font-weight: 500; font-size: clamp(22px, 2.6vw, 30px); line-height: 1; letter-spacing: -.015em; font-variant-numeric: tabular-nums; margin: 0; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+    .maison-secondary__unit { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: #8A8A8A; letter-spacing: .1em; text-transform: uppercase; }
+    .maison-secondary__suffix { font-family: 'Fraunces', Georgia, serif; font-style: italic; font-weight: 400; font-size: 14px; color: #8A8A8A; }
+    .maison-secondary__suffix--alert { color: #8E2B2B; }
+    .maison-secondary__divider { width: 1px; background: rgba(20,24,31,.10); align-self: stretch; }
+    @media (max-width: 1100px) { .maison-secondary { grid-template-columns: 1fr 1fr; } .maison-secondary__divider { display: none; } }
+
+    /* Quick access grid */
+    .maison-quick__grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 14px; }
+    @media (max-width: 1100px) { .maison-quick__grid { grid-template-columns: repeat(3, 1fr); } }
+    @media (max-width: 600px) { .maison-quick__grid { grid-template-columns: repeat(2, 1fr); } }
+    .maison-quick__card { display: flex; flex-direction: column; gap: 8px; padding: 22px 18px; background: #FFFFFF; border: 1px solid rgba(20,24,31,.10); border-radius: 6px; text-decoration: none; color: #14181F; transition: all .2s ease; position: relative; }
+    .maison-quick__card::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 2px; background: transparent; transition: background .2s ease; }
+    .maison-quick__card:hover { border-color: rgba(127,29,40,.35); box-shadow: 0 8px 24px rgba(127,29,40,.06); transform: translateY(-2px); }
+    .maison-quick__card:hover::before { background: var(--accent, #7F1D28); }
+    .maison-quick__card i { font-size: 22px; color: var(--accent, #7F1D28); opacity: .9; }
+    .maison-quick__label { font-family: 'Fraunces', Georgia, serif; font-size: 18px; font-weight: 500; letter-spacing: -.01em; color: #14181F; }
+    .maison-quick__hint { font-family: 'Fraunces', Georgia, serif; font-style: italic; font-size: 12.5px; color: #6B6B6B; }
+
+    /* Split layout */
+    .maison-split { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 48px; }
+    @media (max-width: 1100px) { .maison-split { grid-template-columns: 1fr; gap: 32px; } }
+
+    .maison-block__head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 16px; }
+    .maison-block__title { font-family: 'Fraunces', Georgia, serif; font-style: italic; font-size: 17px; color: #3B3B3B; margin: 4px 0 0; }
+
+    /* Audit log */
+    .maison-log { list-style: none; padding: 0; margin: 0; border-top: 1px solid rgba(20,24,31,.10); }
+    .maison-log__item { display: grid; grid-template-columns: 150px 1fr auto; gap: 18px; align-items: baseline; padding: 14px 4px; border-bottom: 1px solid rgba(20,24,31,.06); font-size: 13.5px; }
+    .maison-log__item--empty { display: block; }
+    .maison-log__time { font-size: 11.5px; color: #6B6B6B; letter-spacing: .03em; }
+    .maison-log__user { font-family: 'Fraunces', Georgia, serif; color: #14181F; font-weight: 500; }
+    .maison-log__action { font-size: 11.5px; padding: 3px 8px; background: rgba(127,29,40,.06); color: #7F1D28; border: 1px solid rgba(127,29,40,.18); border-radius: 4px; }
+    @media (max-width: 700px) { .maison-log__item { grid-template-columns: 1fr; gap: 4px; } }
+
+    /* Backups */
+    .maison-backup { list-style: none; padding: 0; margin: 0; }
+    .maison-backup__item { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 0; border-bottom: 1px solid rgba(20,24,31,.07); }
+    .maison-backup__item:last-child { border-bottom: 0; }
+    .maison-backup__item--empty { display: block; }
+    .maison-backup__primary { display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 1; }
+    .maison-backup__file { font-size: 12px; color: #14181F; background: transparent; border: 0; padding: 0; word-break: break-all; }
+    .maison-backup__time { font-family: 'Fraunces', Georgia, serif; font-size: 12.5px; color: #6B6B6B; }
+
+    /* Tags */
+    .tag { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border: 1px solid currentColor; border-radius: 999px; font-family: 'Onest', sans-serif; font-size: 10.5px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; background: transparent; }
+    .tag--positive { color: #2F6A4E; background: rgba(47,106,78,.08); border-color: rgba(47,106,78,.3); }
+    .tag--negative { color: #8E2B2B; background: rgba(142,43,43,.08); border-color: rgba(142,43,43,.3); }
+    .tag--caution { color: #8A5A18; background: rgba(138,90,24,.08); border-color: rgba(138,90,24,.3); }
+
+    /* Empty state */
+    .empty-state { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 28px 16px; color: #6B6B6B; text-align: center; font-family: 'Fraunces', Georgia, serif; font-style: italic; }
+    .empty-state i { font-size: 26px; color: #B5B5B5; }
+    .empty-state--inline { padding: 22px 14px; }
+
+    /* Buttons */
+    .btn--ghost { background: transparent; border: 1px solid rgba(20,24,31,.18); color: #14181F; padding: 8px 14px; border-radius: 4px; font-family: 'Onest', sans-serif; font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; transition: all .18s ease; cursor: pointer; }
+    .btn--ghost:hover { border-color: var(--accent, #7F1D28); color: var(--accent, #7F1D28); background: rgba(127,29,40,.03); }
+    .btn--primary { background: #14181F; color: #F7F4ED; border: 1px solid #14181F; padding: 8px 14px; border-radius: 4px; font-family: 'Onest', sans-serif; font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; transition: all .18s ease; cursor: pointer; }
+    .btn--primary:hover { background: var(--accent, #7F1D28); border-color: var(--accent, #7F1D28); color: #F7F4ED; }
+    .btn--sm { padding: 6px 11px; font-size: 11px; }
+
+    /* Role accent — admin = burgundy */
+    .maison-dashboard--admin { --accent: #7F1D28; }
+    body[data-role="admin"] .maison-dashboard--admin { --accent: #7F1D28; }
+    .maison-dashboard--admin .maison-page__greeting::after { content: ""; display: inline-block; width: 8px; height: 8px; margin-left: 10px; background: var(--accent); border-radius: 50%; vertical-align: middle; }
+</style>
+{% endblock %}

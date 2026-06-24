@@ -1,0 +1,560 @@
+{% extends 'base.html' %}
+{% load humanize %}
+
+{% block title %}Espace Client - {{ APP_NAME }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* ------------------------------------------------------------------
+       Maison Bancaire - Customer Portal (page-scoped editorial layout)
+       Layers on top of the shared design system:
+       .surface, .figure, .figure--currency, .rule, .section-label,
+       .btn, .btn--primary, .btn--ghost, .tag, .tag--positive/--negative/
+       --neutral, .account-card, .data-table, .empty-state.
+       ------------------------------------------------------------------ */
+    .mb-portal {
+        max-width: 1220px;
+        margin: 0 auto;
+        padding: 56px 40px 96px;
+    }
+
+    /* ---------- Editorial header ---------- */
+    .mb-eyebrow {
+        display: flex; justify-content: space-between; align-items: baseline;
+        font-family: 'Onest', sans-serif;
+        font-size: 11px; letter-spacing: .22em; text-transform: uppercase;
+        color: #6B6357;
+    }
+    .mb-eyebrow .mb-date {
+        font-family: 'Fraunces', serif; font-style: italic;
+        font-size: 14px; letter-spacing: 0; text-transform: none;
+        color: #3a342c;
+    }
+    .mb-greeting {
+        font-family: 'Fraunces', serif;
+        font-weight: 400;
+        font-size: clamp(34px, 4.4vw, 44px);
+        line-height: 1.05;
+        letter-spacing: -.015em;
+        color: #14181F;
+        margin: 22px 0 8px;
+    }
+    .mb-greeting em {
+        font-style: italic; font-weight: 400; color: #1E3A8A;
+    }
+    .mb-subline {
+        font-family: 'Fraunces', serif; font-style: italic;
+        font-size: 16px; color: #6B6357; max-width: 56ch;
+        margin: 0 0 36px;
+    }
+    .mb-hairline {
+        border: 0; border-top: 1px solid rgba(20,24,31,.14);
+        margin: 0 0 56px;
+    }
+
+    /* ---------- Primary metric ---------- */
+    .mb-patrimoine { margin-bottom: 80px; }
+    .mb-portal .section-label,
+    .mb-portal span.section-label {
+        font-family: 'Onest', sans-serif;
+        font-size: 10.5px; letter-spacing: .26em; text-transform: uppercase;
+        color: #6B6357; font-weight: 600;
+        display: inline-block;
+    }
+    .mb-figure {
+        display: flex; align-items: baseline; gap: 14px;
+        margin: 14px 0 22px;
+    }
+    .mb-figure__num {
+        font-family: 'Fraunces', serif;
+        font-weight: 400;
+        font-size: clamp(56px, 8vw, 78px);
+        line-height: .95;
+        letter-spacing: -.025em;
+        color: #14181F;
+        font-variant-numeric: tabular-nums lining-nums;
+    }
+    .mb-figure__currency {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 14px; font-weight: 500;
+        letter-spacing: .12em;
+        color: #6B6357;
+        text-transform: uppercase;
+        align-self: center;
+        padding-bottom: 8px;
+    }
+    .mb-microstats {
+        display: grid; grid-template-columns: repeat(2, minmax(0,1fr));
+        gap: 40px; max-width: 520px;
+        padding-top: 22px; border-top: 1px solid rgba(20,24,31,.14);
+    }
+    .mb-microstat dt {
+        font-family: 'Onest', sans-serif;
+        font-size: 10.5px; letter-spacing: .22em; text-transform: uppercase;
+        color: #6B6357; font-weight: 600; margin: 0 0 6px;
+    }
+    .mb-microstat dd {
+        font-family: 'Fraunces', serif;
+        font-size: 22px; color: #14181F; margin: 0; letter-spacing: -.01em;
+    }
+    .mb-microstat dd .mb-trend {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 12px; color: #1E3A8A; margin-left: 8px; letter-spacing: .06em;
+    }
+
+    /* ---------- Section header (label + link) ---------- */
+    .mb-section-head {
+        display: flex; justify-content: space-between; align-items: baseline;
+        margin-bottom: 28px;
+    }
+    .mb-section-head .mb-link {
+        font-family: 'Onest', sans-serif;
+        font-size: 11.5px; letter-spacing: .14em; text-transform: uppercase;
+        color: #1E3A8A; text-decoration: none;
+        border-bottom: 1px solid currentColor;
+        padding-bottom: 1px; transition: opacity .2s ease;
+    }
+    .mb-section-head .mb-link:hover { opacity: .68; }
+
+    /* ---------- Accounts grid ---------- */
+    .mb-accounts { margin-bottom: 88px; }
+    .mb-accounts__grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+        gap: 28px;
+    }
+
+    /* ---------- Bank card ---------- */
+    .mb-bank-card {
+        position: relative;
+        aspect-ratio: 1.586 / 1;
+        border-radius: 14px;
+        padding: 24px 26px;
+        color: #F7F4ED;
+        background:
+            radial-gradient(120% 140% at 0% 0%,
+                #2A4BA8 0%, #1E3A8A 38%, #14256B 100%);
+        box-shadow:
+            0 1px 0 rgba(255,255,255,.18) inset,
+            0 24px 48px -28px rgba(20,37,107,.55),
+            0 2px 4px rgba(20,24,31,.06);
+        overflow: hidden;
+        display: flex; flex-direction: column; justify-content: space-between;
+        transition: transform .35s ease, box-shadow .35s ease;
+    }
+    .mb-bank-card::after {
+        content: '';
+        position: absolute; inset: 0;
+        background: linear-gradient(118deg,
+            rgba(255,255,255,0) 38%,
+            rgba(255,255,255,.08) 50%,
+            rgba(255,255,255,0) 62%);
+        pointer-events: none;
+    }
+    .mb-bank-card:hover {
+        transform: translateY(-3px);
+        box-shadow:
+            0 1px 0 rgba(255,255,255,.22) inset,
+            0 32px 56px -28px rgba(20,37,107,.65),
+            0 2px 6px rgba(20,24,31,.08);
+    }
+    .mb-bank-card__head {
+        display: flex; justify-content: space-between; align-items: flex-start;
+    }
+    .mb-bank-card__type {
+        font-family: 'Fraunces', serif;
+        font-size: 13px; letter-spacing: .22em; text-transform: uppercase;
+        font-weight: 500;
+        color: rgba(247,244,237,.92);
+    }
+    .mb-bank-card__brand {
+        font-family: 'Fraunces', serif; font-style: italic;
+        font-size: 14px; color: rgba(247,244,237,.6);
+        letter-spacing: .02em;
+    }
+    .mb-bank-card__chip {
+        width: 42px; height: 32px; border-radius: 4px;
+        background: linear-gradient(135deg, #E8C988 0%, #BC9856 45%, #E8C988 100%);
+        position: relative;
+        box-shadow: 0 1px 1px rgba(0,0,0,.25) inset;
+        margin: 4px 0 6px;
+    }
+    .mb-bank-card__chip::before {
+        content: ''; position: absolute; inset: 5px;
+        background:
+            linear-gradient(90deg, transparent calc(50% - 1px), rgba(120,90,30,.5) calc(50% - 1px), rgba(120,90,30,.5) calc(50% + 1px), transparent calc(50% + 1px)),
+            linear-gradient(0deg,  transparent calc(50% - 1px), rgba(120,90,30,.5) calc(50% - 1px), rgba(120,90,30,.5) calc(50% + 1px), transparent calc(50% + 1px));
+        border-radius: 2px;
+    }
+    .mb-bank-card__iban {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 15px; letter-spacing: .18em;
+        color: rgba(247,244,237,.92);
+        margin: 0;
+    }
+    .mb-bank-card__iban small {
+        display: block;
+        font-family: 'Onest', sans-serif;
+        font-size: 9.5px; letter-spacing: .26em;
+        color: rgba(247,244,237,.55);
+        text-transform: uppercase;
+        margin-bottom: 6px;
+    }
+    .mb-bank-card__foot {
+        display: flex; justify-content: space-between; align-items: flex-end;
+        gap: 12px;
+    }
+    .mb-bank-card__balance {
+        font-family: 'Fraunces', serif;
+        font-weight: 400;
+        font-size: 30px;
+        line-height: 1;
+        letter-spacing: -.02em;
+        color: #F7F4ED;
+        font-variant-numeric: tabular-nums lining-nums;
+        display: block;
+    }
+    .mb-bank-card__balance small {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 11px; letter-spacing: .1em;
+        color: rgba(247,244,237,.62);
+        margin-left: 6px;
+        text-transform: uppercase;
+    }
+    .mb-bank-card__balance-label {
+        font-family: 'Onest', sans-serif;
+        font-size: 9.5px; letter-spacing: .26em;
+        color: rgba(247,244,237,.55);
+        text-transform: uppercase;
+        display: block; margin-bottom: 8px;
+    }
+    .mb-bank-card__status {
+        font-family: 'Onest', sans-serif;
+        font-size: 9.5px; letter-spacing: .22em; text-transform: uppercase;
+        color: rgba(247,244,237,.72);
+        padding: 4px 10px;
+        border: 1px solid rgba(247,244,237,.28);
+        border-radius: 999px;
+        white-space: nowrap;
+    }
+
+    .mb-empty {
+        grid-column: 1 / -1;
+        padding: 48px 32px;
+        border-top: 1px solid rgba(20,24,31,.14);
+        border-bottom: 1px solid rgba(20,24,31,.14);
+        text-align: center;
+        font-family: 'Fraunces', serif; font-style: italic;
+        font-size: 17px; color: #6B6357;
+    }
+
+    /* ---------- Quick actions ---------- */
+    .mb-actions { margin-bottom: 88px; }
+    .mb-actions__row {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 14px;
+    }
+    .mb-action {
+        display: flex; align-items: center; justify-content: space-between;
+        gap: 12px;
+        padding: 22px 26px;
+        border: 1px solid rgba(20,24,31,.16);
+        border-radius: 6px;
+        background: transparent;
+        color: #14181F;
+        text-decoration: none;
+        font-family: 'Onest', sans-serif;
+        font-size: 13.5px; letter-spacing: .02em; font-weight: 500;
+        transition: border-color .25s ease, background .25s ease, transform .25s ease;
+    }
+    .mb-action:hover {
+        border-color: #1E3A8A;
+        background: rgba(30,58,138,.04);
+        color: #14181F;
+        transform: translateY(-1px);
+    }
+    .mb-action__arrow {
+        font-family: 'Fraunces', serif; font-style: italic;
+        font-size: 18px; color: #1E3A8A;
+    }
+    @media (max-width: 760px) {
+        .mb-actions__row { grid-template-columns: 1fr; }
+    }
+
+    /* ---------- Demands editorial table ---------- */
+    .mb-demands { margin-bottom: 24px; }
+    .mb-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-family: 'Onest', sans-serif;
+    }
+    .mb-table thead th {
+        font-family: 'Onest', sans-serif;
+        font-size: 10.5px; letter-spacing: .22em; text-transform: uppercase;
+        color: #6B6357; font-weight: 600;
+        text-align: left;
+        padding: 0 0 14px;
+        border-bottom: 1px solid rgba(20,24,31,.20);
+    }
+    .mb-table tbody td {
+        padding: 18px 0;
+        border-bottom: 1px solid rgba(20,24,31,.08);
+        font-size: 14px;
+        color: #14181F;
+        vertical-align: middle;
+    }
+    .mb-table tbody tr:last-child td { border-bottom: 0; }
+    .mb-table tbody tr:hover td { background: rgba(30,58,138,.025); }
+    .mb-table a {
+        color: #14181F; text-decoration: none;
+        border-bottom: 1px solid transparent;
+        transition: border-color .2s ease;
+    }
+    .mb-table a:hover { border-bottom-color: #1E3A8A; }
+    .mb-table .mb-cell-date {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 12.5px; letter-spacing: .06em;
+        color: #6B6357;
+    }
+    .mb-table .mb-cell-title {
+        font-family: 'Fraunces', serif;
+        font-size: 15px; letter-spacing: -.005em;
+    }
+
+    .mb-tag {
+        display: inline-block;
+        font-family: 'Onest', sans-serif;
+        font-size: 10px; letter-spacing: .2em; text-transform: uppercase;
+        font-weight: 600;
+        padding: 5px 10px;
+        border-radius: 3px;
+    }
+    .mb-tag--positive { background: rgba(20,108,86,.10); color: #146C56; }
+    .mb-tag--negative { background: rgba(155,42,42,.10); color: #9B2A2A; }
+    .mb-tag--neutral  { background: rgba(20,24,31,.07);  color: #3a342c; }
+
+    .mb-demand-empty {
+        padding: 32px 0;
+        text-align: center;
+        font-family: 'Fraunces', serif; font-style: italic;
+        font-size: 16px; color: #6B6357;
+        border-bottom: 1px solid rgba(20,24,31,.08);
+    }
+
+    @media (max-width: 720px) {
+        .mb-portal { padding: 36px 22px 64px; }
+        .mb-microstats { gap: 24px; }
+        .mb-table thead { display: none; }
+        .mb-table tbody td { display: block; padding: 6px 0; border: 0; }
+        .mb-table tbody tr {
+            display: block; padding: 16px 0;
+            border-bottom: 1px solid rgba(20,24,31,.08);
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="mb-portal">
+
+    {# ---------- 1. EDITORIAL HEADER ---------- #}
+    <header>
+        <div class="mb-eyebrow">
+            <span>Espace Client</span>
+            <span class="mb-date">{% now "l j F Y" %}</span>
+        </div>
+
+        <h1 class="mb-greeting">
+            Bonjour, <em>{{ customer.full_name|default:user.first_name|default:user.username }}</em>.
+        </h1>
+
+        {% if customer %}
+        <p class="mb-subline">
+            Votre patrimoine est consult&eacute; ce {% now "j F" %} &mdash;
+            un aper&ccedil;u serein de vos comptes et demandes en cours.
+        </p>
+        {% else %}
+        <p class="mb-subline">
+            Un aper&ccedil;u serein de vos comptes et demandes en cours.
+        </p>
+        {% endif %}
+
+        <hr class="mb-hairline rule">
+    </header>
+
+    {# ---------- 2. PRIMARY METRIC ---------- #}
+    {% if accounts %}
+    <section class="mb-patrimoine">
+        <span class="section-label">Patrimoine bancaire</span>
+
+        <div class="mb-figure figure figure--currency">
+            <span class="mb-figure__num" data-mb-total>&mdash;</span>
+            <span class="mb-figure__currency">MAD</span>
+        </div>
+
+        <dl class="mb-microstats">
+            <div class="mb-microstat">
+                <dt>Comptes actifs</dt>
+                <dd>{{ accounts|length }}<span class="mb-trend">&middot; en service</span></dd>
+            </div>
+            <div class="mb-microstat">
+                <dt>Profil</dt>
+                <dd>
+                    {% if customer %}V&eacute;rifi&eacute;<span class="mb-trend">&middot; KYC complet</span>
+                    {% else %}En cours<span class="mb-trend">&middot; &agrave; finaliser</span>{% endif %}
+                </dd>
+            </div>
+        </dl>
+
+        {# Hidden per-account balances; summed client-side for the headline figure. #}
+        <span data-mb-balances style="display:none">
+            {% for acc in accounts %}{{ acc.balance|stringformat:"s" }}{% if not forloop.last %},{% endif %}{% endfor %}
+        </span>
+    </section>
+    {% endif %}
+
+    {# ---------- 3. ACCOUNTS GRID ---------- #}
+    <section class="mb-accounts">
+        <div class="mb-section-head">
+            <span class="section-label">Mes comptes</span>
+            {% if accounts %}
+            <span class="mb-link" style="cursor:default; border-bottom-color: transparent; color:#6B6357;">
+                {{ accounts|length }} carte{{ accounts|length|pluralize:"s" }}
+            </span>
+            {% endif %}
+        </div>
+
+        <div class="mb-accounts__grid">
+            {% for acc in accounts %}
+            <article class="mb-bank-card account-card" aria-label="Compte {{ acc.account_type.name }}">
+                <div class="mb-bank-card__head">
+                    <span class="mb-bank-card__type">{{ acc.account_type.name }}</span>
+                    <span class="mb-bank-card__brand">Maison&nbsp;Bancaire</span>
+                </div>
+
+                <div>
+                    <div class="mb-bank-card__chip" aria-hidden="true"></div>
+                    <p class="mb-bank-card__iban">
+                        <small>IBAN</small>
+                        &bull;&bull;&bull;&bull;&nbsp;&bull;&bull;&bull;&bull;&nbsp;{{ acc.iban|slice:"-4:" }}
+                    </p>
+                </div>
+
+                <div class="mb-bank-card__foot">
+                    <div>
+                        <span class="mb-bank-card__balance-label">Solde</span>
+                        <span class="mb-bank-card__balance">
+                            {{ acc.balance|floatformat:2|intcomma }}<small>MAD</small>
+                        </span>
+                    </div>
+                    <span class="mb-bank-card__status tag tag--neutral">{{ acc.get_status_display }}</span>
+                </div>
+            </article>
+            {% empty %}
+            <div class="mb-empty empty-state">
+                Aucun compte bancaire actif &mdash; votre conseiller vous contactera sous peu.
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    {# ---------- 4. QUICK ACTIONS ---------- #}
+    <section class="mb-actions">
+        <div class="mb-section-head">
+            <span class="section-label">Actions</span>
+        </div>
+
+        <div class="mb-actions__row">
+            <a href="{% url 'transactions:customer_transfer' %}" class="mb-action btn btn--ghost">
+                <span>Effectuer un virement</span>
+                <span class="mb-action__arrow">&rarr;</span>
+            </a>
+            <a href="{% url 'cards:list' %}" class="mb-action btn btn--ghost">
+                <span>Mes cartes</span>
+                <span class="mb-action__arrow">&rarr;</span>
+            </a>
+            <a href="{% url 'credits:apply' %}" class="mb-action btn btn--ghost">
+                <span>Demander un cr&eacute;dit</span>
+                <span class="mb-action__arrow">&rarr;</span>
+            </a>
+        </div>
+    </section>
+
+    {# ---------- 5. RECENT DEMANDS ---------- #}
+    <section class="mb-demands">
+        <div class="mb-section-head">
+            <span class="section-label">Demandes r&eacute;centes</span>
+            <a href="{% url 'customers:demand_list' %}" class="mb-link">Voir toutes &rarr;</a>
+        </div>
+
+        {% if demands %}
+        <table class="mb-table data-table">
+            <thead>
+                <tr>
+                    <th style="width: 22%;">Type</th>
+                    <th style="width: 44%;">Titre</th>
+                    <th style="width: 18%;">Date</th>
+                    <th style="width: 16%;">Statut</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for d in demands %}
+                <tr>
+                    <td>
+                        <a href="{% url 'customers:demand_detail' d.pk %}">
+                            {{ d.get_demand_type_display }}
+                        </a>
+                    </td>
+                    <td class="mb-cell-title">
+                        <a href="{% url 'customers:demand_detail' d.pk %}">{{ d.title }}</a>
+                    </td>
+                    <td class="mb-cell-date">{{ d.created_at|date:"d.m.Y" }}</td>
+                    <td>
+                        {% if d.status == 'approved' %}
+                            <span class="mb-tag mb-tag--positive tag tag--positive">{{ d.get_status_display }}</span>
+                        {% elif d.status == 'pending' %}
+                            <span class="mb-tag mb-tag--neutral tag tag--neutral">{{ d.get_status_display }}</span>
+                        {% else %}
+                            <span class="mb-tag mb-tag--negative tag tag--negative">{{ d.get_status_display }}</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div class="mb-demand-empty empty-state">
+            Aucune demande pour le moment.
+        </div>
+        {% endif %}
+    </section>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Sum per-account balances client-side for the headline patrimoine figure.
+    (function () {
+        var bag = document.querySelector('[data-mb-balances]');
+        var out = document.querySelector('[data-mb-total]');
+        if (!bag || !out) return;
+        var raw = (bag.textContent || '').trim();
+        if (!raw) { out.textContent = '0,00'; return; }
+        var total = raw.split(',').reduce(function (s, v) {
+            var n = parseFloat(String(v).trim().replace(/\s/g, '').replace(',', '.'));
+            return s + (isNaN(n) ? 0 : n);
+        }, 0);
+        // Format with French locale: "1 234 567,89"
+        try {
+            out.textContent = total.toLocaleString('fr-FR', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            });
+        } catch (e) {
+            out.textContent = total.toFixed(2);
+        }
+    })();
+</script>
+{% endblock %}
