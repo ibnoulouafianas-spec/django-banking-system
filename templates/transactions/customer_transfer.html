@@ -1,0 +1,503 @@
+{% extends 'base.html' %}
+
+{% block title %}Effectuer un virement - {{ APP_NAME }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* ------------------------------------------------------------------
+       Maison Bancaire - Customer Transfer (private-wealth composition)
+       Layers on the design system: .surface, .figure, .section-label,
+       .btn, .btn--primary, .btn--ghost, .rule.
+       ------------------------------------------------------------------ */
+    .mb-transfer {
+        max-width: 1180px;
+        margin: 0 auto;
+        padding: 56px 40px 96px;
+    }
+
+    /* Header */
+    .mb-tx-eyebrow {
+        font-family: 'Onest', sans-serif;
+        font-size: 11px; letter-spacing: .22em; text-transform: uppercase;
+        color: #6B6357;
+    }
+    .mb-tx-title {
+        font-family: 'Fraunces', serif;
+        font-weight: 400;
+        font-size: clamp(32px, 4.2vw, 44px);
+        line-height: 1.05;
+        letter-spacing: -.015em;
+        color: #14181F;
+        margin: 18px 0 8px;
+    }
+    .mb-tx-subtitle {
+        font-family: 'Fraunces', serif; font-style: italic;
+        font-size: 17px; color: #6B6357;
+        margin: 0 0 36px;
+        max-width: 56ch;
+    }
+    .mb-tx-rule {
+        border: 0; border-top: 1px solid rgba(20,24,31,.14);
+        margin: 0 0 56px;
+    }
+
+    /* Two-column composition */
+    .mb-tx-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+        gap: 56px;
+        align-items: flex-start;
+    }
+    @media (max-width: 940px) {
+        .mb-tx-grid { grid-template-columns: 1fr; gap: 40px; }
+    }
+
+    /* Left column - form */
+    .mb-tx-form { min-width: 0; }
+    .mb-tx-field { margin-bottom: 34px; }
+    .mb-tx-label {
+        display: block;
+        font-family: 'Onest', sans-serif;
+        font-size: 10.5px; letter-spacing: .26em; text-transform: uppercase;
+        color: #6B6357; font-weight: 600;
+        margin: 0 0 12px;
+    }
+    .mb-tx-label .mb-tx-required {
+        color: #1E3A8A; margin-left: 4px;
+    }
+    .mb-tx-hint {
+        display: block;
+        font-family: 'Fraunces', serif; font-style: italic;
+        font-size: 13.5px; color: #6B6357;
+        margin: 8px 0 0;
+    }
+
+    /* Style the rendered Django form widgets */
+    .mb-tx-form select,
+    .mb-tx-form select.form-select,
+    .mb-tx-form textarea,
+    .mb-tx-form textarea.form-control,
+    .mb-tx-form input[type="text"].form-control,
+    .mb-tx-form input[type="number"].form-control {
+        width: 100%;
+        padding: 14px 16px;
+        font-family: 'Onest', sans-serif;
+        font-size: 15px;
+        color: #14181F;
+        background: #FFFEF9;
+        border: 0;
+        border-bottom: 1px solid rgba(20,24,31,.22);
+        border-radius: 0;
+        box-shadow: none;
+        transition: border-color .25s ease, background .25s ease;
+        appearance: none;
+        -webkit-appearance: none;
+    }
+    .mb-tx-form select {
+        background-image:
+            linear-gradient(45deg, transparent 50%, #6B6357 50%),
+            linear-gradient(135deg, #6B6357 50%, transparent 50%);
+        background-position: calc(100% - 18px) calc(50% - 2px),
+                             calc(100% - 13px) calc(50% - 2px);
+        background-size: 5px 5px, 5px 5px;
+        background-repeat: no-repeat;
+        padding-right: 36px;
+    }
+    .mb-tx-form select:focus,
+    .mb-tx-form textarea:focus,
+    .mb-tx-form input:focus {
+        outline: 0;
+        border-bottom-color: #1E3A8A;
+        background: rgba(30,58,138,.025);
+        box-shadow: none;
+    }
+    .mb-tx-form textarea {
+        resize: vertical;
+        min-height: 92px;
+        line-height: 1.55;
+    }
+
+    /* Massive amount field */
+    .mb-tx-amount {
+        display: flex; align-items: baseline;
+        gap: 14px;
+        border-bottom: 1px solid rgba(20,24,31,.22);
+        padding: 12px 0 14px;
+        transition: border-color .25s ease;
+    }
+    .mb-tx-amount:focus-within { border-bottom-color: #1E3A8A; }
+    .mb-tx-amount input {
+        flex: 1;
+        font-family: 'Fraunces', serif !important;
+        font-weight: 400 !important;
+        font-size: clamp(40px, 6vw, 60px) !important;
+        line-height: 1 !important;
+        letter-spacing: -.025em !important;
+        color: #14181F !important;
+        background: transparent !important;
+        border: 0 !important;
+        padding: 0 !important;
+        font-variant-numeric: tabular-nums lining-nums;
+        width: 100%;
+        outline: 0;
+    }
+    .mb-tx-amount input::placeholder {
+        color: rgba(20,24,31,.18);
+        font-style: italic;
+    }
+    .mb-tx-amount .mb-tx-suffix {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 14px;
+        font-weight: 500;
+        letter-spacing: .12em;
+        color: #6B6357;
+        text-transform: uppercase;
+        padding-bottom: 10px;
+        white-space: nowrap;
+    }
+
+    /* Submit button - sapphire */
+    .mb-tx-submit {
+        display: inline-flex; align-items: center; justify-content: center;
+        gap: 12px;
+        width: 100%;
+        padding: 18px 26px;
+        margin-top: 12px;
+        font-family: 'Onest', sans-serif;
+        font-size: 13px;
+        font-weight: 600;
+        letter-spacing: .18em;
+        text-transform: uppercase;
+        color: #F7F4ED;
+        background: #1E3A8A;
+        border: 1px solid #1E3A8A;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: background .25s ease, transform .25s ease, box-shadow .25s ease;
+    }
+    .mb-tx-submit:hover {
+        background: #14256B;
+        transform: translateY(-1px);
+        box-shadow: 0 16px 32px -16px rgba(20,37,107,.55);
+    }
+    .mb-tx-submit .mb-tx-arrow {
+        font-family: 'Fraunces', serif; font-style: italic;
+        font-size: 18px; letter-spacing: 0;
+    }
+
+    /* Errors */
+    .mb-tx-error,
+    .mb-tx-error-banner {
+        font-family: 'Onest', sans-serif;
+        font-size: 12.5px;
+        color: #9B2A2A;
+        margin-top: 8px;
+        padding-left: 0;
+        letter-spacing: .02em;
+    }
+    .mb-tx-error-banner {
+        margin: 0 0 28px;
+        padding: 14px 18px;
+        background: rgba(155,42,42,.06);
+        border-left: 2px solid #9B2A2A;
+        font-size: 14px;
+        font-family: 'Fraunces', serif; font-style: italic;
+        color: #7a2020;
+    }
+
+    /* Right column - summary panel */
+    .mb-tx-summary {
+        position: sticky;
+        top: 32px;
+        padding: 36px 32px;
+        background: #FFFEF9;
+        border: 1px solid rgba(20,24,31,.10);
+        border-radius: 6px;
+        box-shadow:
+            0 1px 0 rgba(255,255,255,.6) inset,
+            0 24px 48px -32px rgba(20,24,31,.18);
+    }
+    .mb-tx-summary__label {
+        font-family: 'Onest', sans-serif;
+        font-size: 10.5px; letter-spacing: .26em; text-transform: uppercase;
+        color: #6B6357; font-weight: 600;
+        margin: 0 0 6px;
+    }
+    .mb-tx-summary__title {
+        font-family: 'Fraunces', serif;
+        font-weight: 400;
+        font-size: 24px;
+        letter-spacing: -.01em;
+        color: #14181F;
+        margin: 0 0 28px;
+    }
+    .mb-tx-summary__rule {
+        border: 0;
+        border-top: 1px solid rgba(20,24,31,.10);
+        margin: 22px 0;
+    }
+    .mb-tx-summary__row {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 16px;
+        align-items: baseline;
+        padding: 6px 0;
+    }
+    .mb-tx-summary__row dt {
+        font-family: 'Onest', sans-serif;
+        font-size: 10.5px; letter-spacing: .22em; text-transform: uppercase;
+        color: #6B6357; font-weight: 600;
+        margin: 0;
+    }
+    .mb-tx-summary__row dd {
+        font-family: 'Fraunces', serif;
+        font-size: 16px;
+        color: #14181F;
+        margin: 0;
+        text-align: right;
+        font-style: italic;
+    }
+    .mb-tx-summary__row dd.is-placeholder {
+        color: rgba(20,24,31,.32);
+    }
+
+    .mb-tx-summary__total-row {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        align-items: baseline;
+        gap: 16px;
+        margin-top: 14px;
+        padding-top: 22px;
+        border-top: 1px solid rgba(20,24,31,.14);
+    }
+    .mb-tx-summary__total-label {
+        font-family: 'Onest', sans-serif;
+        font-size: 10.5px; letter-spacing: .26em; text-transform: uppercase;
+        color: #6B6357; font-weight: 600;
+    }
+    .mb-tx-summary__total {
+        font-family: 'Fraunces', serif;
+        font-weight: 400;
+        font-size: 34px;
+        line-height: 1;
+        letter-spacing: -.02em;
+        color: #14181F;
+        font-variant-numeric: tabular-nums lining-nums;
+    }
+    .mb-tx-summary__total small {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 11px;
+        letter-spacing: .12em;
+        color: #6B6357;
+        margin-left: 6px;
+        text-transform: uppercase;
+    }
+    .mb-tx-summary__note {
+        font-family: 'Fraunces', serif; font-style: italic;
+        font-size: 13px;
+        color: #6B6357;
+        margin: 24px 0 0;
+        line-height: 1.5;
+    }
+
+    .mb-tx-back {
+        display: inline-block;
+        margin-top: 18px;
+        font-family: 'Onest', sans-serif;
+        font-size: 11px; letter-spacing: .18em; text-transform: uppercase;
+        color: #6B6357; text-decoration: none;
+        border-bottom: 1px solid rgba(20,24,31,.14);
+        padding-bottom: 1px;
+        transition: color .2s ease, border-color .2s ease;
+    }
+    .mb-tx-back:hover { color: #1E3A8A; border-bottom-color: #1E3A8A; }
+
+    @media (max-width: 720px) {
+        .mb-transfer { padding: 36px 22px 64px; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="mb-transfer">
+
+    <header>
+        <span class="mb-tx-eyebrow">Op&eacute;ration</span>
+        <h1 class="mb-tx-title">Effectuer un virement</h1>
+        <p class="mb-tx-subtitle">
+            <em>Virement entre comptes</em> &mdash; instruisez votre transfert avec
+            la m&ecirc;me discr&eacute;tion qu&rsquo;en agence priv&eacute;e.
+        </p>
+        <hr class="mb-tx-rule rule">
+    </header>
+
+    <div class="mb-tx-grid">
+
+        {# ---------- LEFT: form ---------- #}
+        <form method="post" novalidate class="mb-tx-form surface" data-mb-tx-form>
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+            <div class="mb-tx-error-banner" role="alert">
+                {{ form.non_field_errors.0 }}
+            </div>
+            {% endif %}
+
+            <div class="mb-tx-field">
+                <label class="mb-tx-label section-label" for="{{ form.source_account.id_for_label }}">
+                    Depuis le compte <span class="mb-tx-required">*</span>
+                </label>
+                {{ form.source_account }}
+                {% if form.source_account.errors %}
+                    <span class="mb-tx-error">{{ form.source_account.errors.0 }}</span>
+                {% endif %}
+                <span class="mb-tx-hint">Le compte d&eacute;biteur de cette op&eacute;ration.</span>
+            </div>
+
+            <div class="mb-tx-field">
+                <label class="mb-tx-label section-label" for="{{ form.destination_account.id_for_label }}">
+                    Vers le compte <span class="mb-tx-required">*</span>
+                </label>
+                {{ form.destination_account }}
+                {% if form.destination_account.errors %}
+                    <span class="mb-tx-error">{{ form.destination_account.errors.0 }}</span>
+                {% endif %}
+                <span class="mb-tx-hint">Le b&eacute;n&eacute;ficiaire des fonds.</span>
+            </div>
+
+            <div class="mb-tx-field">
+                <label class="mb-tx-label section-label" for="{{ form.amount.id_for_label }}">
+                    Montant <span class="mb-tx-required">*</span>
+                </label>
+                <div class="mb-tx-amount figure figure--currency">
+                    {{ form.amount }}
+                    <span class="mb-tx-suffix">MAD</span>
+                </div>
+                {% if form.amount.errors %}
+                    <span class="mb-tx-error">{{ form.amount.errors.0 }}</span>
+                {% endif %}
+            </div>
+
+            <div class="mb-tx-field">
+                <label class="mb-tx-label section-label" for="{{ form.description.id_for_label }}">
+                    Motif
+                </label>
+                {{ form.description }}
+                {% if form.description.errors %}
+                    <span class="mb-tx-error">{{ form.description.errors.0 }}</span>
+                {% endif %}
+                <span class="mb-tx-hint">Quelques mots pour vos archives &mdash; facultatif.</span>
+            </div>
+
+            <button type="submit" class="mb-tx-submit btn btn--primary">
+                <span>Confirmer le virement</span>
+                <span class="mb-tx-arrow">&rarr;</span>
+            </button>
+
+            <a href="{% url 'dashboard:index' %}" class="mb-tx-back">&larr; Retour &agrave; l&rsquo;espace</a>
+        </form>
+
+        {# ---------- RIGHT: live summary ---------- #}
+        <aside class="mb-tx-summary surface surface--elevated" aria-live="polite">
+            <p class="mb-tx-summary__label">R&eacute;capitulatif</p>
+            <h2 class="mb-tx-summary__title">Votre virement</h2>
+
+            <dl class="mb-tx-summary__row">
+                <dt>Depuis</dt>
+                <dd class="is-placeholder" data-mb-summary-source>&mdash;</dd>
+            </dl>
+            <dl class="mb-tx-summary__row">
+                <dt>Vers</dt>
+                <dd class="is-placeholder" data-mb-summary-dest>&mdash;</dd>
+            </dl>
+            <dl class="mb-tx-summary__row">
+                <dt>Motif</dt>
+                <dd class="is-placeholder" data-mb-summary-motif>&mdash;</dd>
+            </dl>
+
+            <hr class="mb-tx-summary__rule rule">
+
+            <div class="mb-tx-summary__total-row">
+                <span class="mb-tx-summary__total-label">&Agrave; transf&eacute;rer</span>
+                <span class="mb-tx-summary__total">
+                    <span data-mb-summary-amount>0,00</span><small>MAD</small>
+                </span>
+            </div>
+
+            <p class="mb-tx-summary__note">
+                <em>Toute op&eacute;ration est instantan&eacute;e et confidentielle.</em>
+                Un avis &eacute;crit vous parviendra dans l&rsquo;heure qui suit la confirmation.
+            </p>
+        </aside>
+
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    (function () {
+        var form = document.querySelector('[data-mb-tx-form]');
+        if (!form) return;
+
+        var src     = form.querySelector('#{{ form.source_account.id_for_label }}');
+        var dst     = form.querySelector('#{{ form.destination_account.id_for_label }}');
+        var amt     = form.querySelector('#{{ form.amount.id_for_label }}');
+        var motif   = form.querySelector('#{{ form.description.id_for_label }}');
+
+        var outSrc   = document.querySelector('[data-mb-summary-source]');
+        var outDst   = document.querySelector('[data-mb-summary-dest]');
+        var outMotif = document.querySelector('[data-mb-summary-motif]');
+        var outAmt   = document.querySelector('[data-mb-summary-amount]');
+
+        function setText(el, value, fallback) {
+            if (!el) return;
+            var v = (value || '').toString().trim();
+            if (v) {
+                el.textContent = v;
+                el.classList.remove('is-placeholder');
+            } else {
+                el.textContent = fallback || '—';
+                el.classList.add('is-placeholder');
+            }
+        }
+
+        function selectedLabel(sel) {
+            if (!sel) return '';
+            var opt = sel.options[sel.selectedIndex];
+            if (!opt) return '';
+            if (!opt.value) return '';
+            return opt.textContent || '';
+        }
+
+        function formatAmount(raw) {
+            var n = parseFloat(String(raw || '').replace(',', '.'));
+            if (isNaN(n) || n <= 0) return '0,00';
+            try {
+                return n.toLocaleString('fr-FR', {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2
+                });
+            } catch (e) {
+                return n.toFixed(2);
+            }
+        }
+
+        function refresh() {
+            setText(outSrc,   selectedLabel(src));
+            setText(outDst,   selectedLabel(dst));
+            setText(outMotif, motif ? motif.value : '');
+            if (outAmt) outAmt.textContent = formatAmount(amt ? amt.value : '');
+        }
+
+        ['change', 'input', 'keyup'].forEach(function (ev) {
+            if (src)   src.addEventListener(ev, refresh);
+            if (dst)   dst.addEventListener(ev, refresh);
+            if (amt)   amt.addEventListener(ev, refresh);
+            if (motif) motif.addEventListener(ev, refresh);
+        });
+
+        refresh();
+    })();
+</script>
+{% endblock %}

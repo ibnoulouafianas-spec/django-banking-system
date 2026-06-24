@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+
+{% block title %}File de validation — {{ APP_NAME }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .ops-page { padding: 40px clamp(20px, 4vw, 64px) 80px; background: var(--ivory, #F7F4ED); }
+    .ops-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 32px; flex-wrap: wrap; padding-bottom: 24px; border-bottom: 1px solid var(--rule, rgba(20,24,31,.12)); }
+    .ops-head__eyebrow { font-family: 'Onest', sans-serif; font-size: 11px; letter-spacing: .32em; text-transform: uppercase; color: var(--smoke, #6B6F78); }
+    .ops-head__title { font-family: 'Fraunces', serif; font-weight: 400; font-size: clamp(30px, 4vw, 40px); letter-spacing: -.02em; margin: 8px 0 0; color: var(--ink, #14181F); }
+    .ops-head__sub { font-family: 'Fraunces', serif; font-style: italic; font-size: 16px; color: var(--smoke, #6B6F78); margin-top: 6px; }
+    .ops-pill-bar { display: flex; gap: 8px; margin: 28px 0 20px; flex-wrap: wrap; }
+    .ops-pill { font-family: 'Onest', sans-serif; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; padding: 8px 16px; border: 1px solid var(--rule, rgba(20,24,31,.18)); border-radius: 999px; color: var(--ink, #14181F); text-decoration: none; background: transparent; }
+    .ops-pill.is-active { background: var(--ink, #14181F); color: var(--ivory, #F7F4ED); border-color: var(--ink, #14181F); }
+    .ops-table-wrap { background: transparent; border: 1px solid var(--rule, rgba(20,24,31,.12)); border-radius: 6px; overflow: hidden; }
+    .ops-mono { font-family: 'JetBrains Mono', monospace; font-size: 12px; }
+    .ops-currency { font-family: 'Fraunces', serif; font-variant-numeric: tabular-nums; font-size: 18px; font-weight: 500; }
+    .ops-currency .ops-suffix { font-family: 'Onest', sans-serif; font-size: 11px; color: var(--smoke, #6B6F78); margin-left: 4px; letter-spacing: .12em; }
+    .ops-inline-form { display: flex; gap: 6px; align-items: center; }
+    .ops-inline-form input { width: 140px; border: 1px solid var(--rule, rgba(20,24,31,.18)); border-radius: 6px; padding: 6px 10px; font-family: 'Onest', sans-serif; font-size: 12px; }
+    .ops-inline-form button { font-family: 'Onest', sans-serif; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; padding: 6px 12px; border-radius: 6px; border: 1px solid; cursor: pointer; }
+    .ops-btn-approve { background: var(--positive-soft, rgba(46,106,78,.08)); color: var(--positive, #2E6A4E); border-color: var(--positive, #2E6A4E); }
+    .ops-btn-approve:hover { background: var(--positive, #2E6A4E); color: white; }
+    .ops-btn-reject { background: transparent; color: var(--negative, #8E2A2A); border-color: var(--negative, #8E2A2A); }
+    .ops-btn-reject:hover { background: var(--negative, #8E2A2A); color: white; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="ops-page">
+
+    <header class="ops-head">
+        <div>
+            <div class="ops-head__eyebrow">Contrôle &middot; Validation sensible</div>
+            <h1 class="ops-head__title">Valider opérations sensibles</h1>
+            <div class="ops-head__sub">Opérations en attente &middot; chef d'agence.</div>
+        </div>
+    </header>
+
+    <div class="ops-pill-bar">
+        <a href="{% url 'transactions:approval_queue' %}" class="ops-pill {% if not request.GET.status %}is-active{% endif %}">En attente</a>
+        <a href="?status=approved" class="ops-pill {% if request.GET.status == 'approved' %}is-active{% endif %}">Approuvées</a>
+        <a href="?status=rejected" class="ops-pill {% if request.GET.status == 'rejected' %}is-active{% endif %}">Rejetées</a>
+    </div>
+
+    <div class="ops-table-wrap">
+        <table class="data-table table mb-0" style="width:100%;">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Opération</th>
+                    <th>Type</th>
+                    <th class="text-end">Montant</th>
+                    <th>Demandeur</th>
+                    <th>Motif</th>
+                    <th>Statut</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for a in approvals %}
+                <tr>
+                    <td><span class="ops-mono">{{ a.created_at|date:"d/m/Y H:i" }}</span></td>
+                    <td><a href="{% url 'transactions:detail' a.transaction.pk %}" style="text-decoration:none;color:var(--ink,#14181F);"><span class="ops-mono">{{ a.transaction.transaction_id|truncatechars:18 }}</span></a></td>
+                    <td><span class="tag tag--neutral">{{ a.transaction.get_transaction_type_display }}</span></td>
+                    <td class="text-end"><span class="ops-currency">{{ a.transaction.amount|floatformat:2 }}<span class="ops-suffix">MAD</span></span></td>
+                    <td>{{ a.requested_by|default:"&mdash;" }}</td>
+                    <td><em style="color:var(--smoke,#6B6F78);font-family:'Fraunces',serif;">{{ a.reason|truncatechars:60 }}</em></td>
+                    <td>
+                        {% if a.status == 'approved' %}<span class="tag tag--positive">{{ a.get_status_display }}</span>
+                        {% elif a.status == 'rejected' %}<span class="tag tag--negative">{{ a.get_status_display }}</span>
+                        {% else %}<span class="tag tag--caution">{{ a.get_status_display }}</span>{% endif %}
+                    </td>
+                    <td class="text-end">
+                        {% if a.status == 'pending' %}
+                        <form method="post" action="{% url 'transactions:process_approval' a.pk %}" class="ops-inline-form">{% csrf_token %}
+                            <input type="text" name="decision_notes" placeholder="Notes...">
+                            <button name="action" value="approve" class="ops-btn-approve">Approuver</button>
+                            <button name="action" value="reject" class="ops-btn-reject">Rejeter</button>
+                        </form>
+                        {% else %}
+                        <small style="color:var(--smoke,#6B6F78);font-style:italic;">par {{ a.decided_by|default:"&mdash;" }}</small>
+                        {% endif %}
+                    </td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="8">
+                    <div class="empty-state">
+                        <div class="section-label">File vide</div>
+                        <div class="empty-state__title">Aucune opération à valider</div>
+                        <div class="empty-state__body">Toutes les opérations sensibles ont été traitées. La sérénité, c'est aussi un livrable.</div>
+                    </div>
+                </td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</div>
+{% endblock %}

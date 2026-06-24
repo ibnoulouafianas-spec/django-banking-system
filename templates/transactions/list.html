@@ -1,0 +1,124 @@
+{% extends 'base.html' %}
+
+{% block title %}Transactions — {{ APP_NAME }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .ops-page { padding: 40px clamp(20px, 4vw, 64px) 80px; background: var(--ivory, #F7F4ED); }
+    .ops-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 32px; flex-wrap: wrap; padding-bottom: 24px; border-bottom: 1px solid var(--rule, rgba(20,24,31,.12)); }
+    .ops-head__eyebrow { font-family: 'Onest', sans-serif; font-size: 11px; letter-spacing: .32em; text-transform: uppercase; color: var(--smoke, #6B6F78); }
+    .ops-head__title { font-family: 'Fraunces', serif; font-weight: 400; font-size: clamp(32px, 4vw, 40px); letter-spacing: -.02em; margin: 8px 0 0; color: var(--ink, #14181F); }
+    .ops-head__sub { font-family: 'Fraunces', serif; font-style: italic; font-size: 16px; color: var(--smoke, #6B6F78); margin-top: 6px; }
+    .ops-head__actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    .ops-section { margin-top: 28px; }
+    .ops-filter-bar { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr auto; gap: 12px; align-items: end; }
+    .ops-filter-bar .form-control, .ops-filter-bar .form-select { border-radius: 6px; border: 1px solid var(--rule, rgba(20,24,31,.18)); background: transparent; font-family: 'Onest', sans-serif; font-size: 13px; padding: 9px 12px; }
+    .ops-filter-bar .form-control:focus, .ops-filter-bar .form-select:focus { border-color: var(--ink, #14181F); box-shadow: none; }
+    .ops-table-wrap { background: transparent; border: 1px solid var(--rule, rgba(20,24,31,.12)); border-radius: 6px; overflow: hidden; }
+    .ops-mono { font-family: 'JetBrains Mono', monospace; font-size: 12px; }
+    .ops-currency { font-family: 'Fraunces', serif; font-variant-numeric: tabular-nums; font-weight: 500; }
+    .ops-currency .ops-suffix { font-family: 'Onest', sans-serif; font-size: 11px; color: var(--smoke, #6B6F78); margin-left: 4px; letter-spacing: .12em; }
+    .ops-pager { display: flex; justify-content: center; gap: 6px; margin-top: 24px; }
+    .ops-pager a, .ops-pager span { font-family: 'JetBrains Mono', monospace; font-size: 12px; padding: 8px 12px; border: 1px solid var(--rule, rgba(20,24,31,.14)); border-radius: 6px; color: var(--ink, #14181F); text-decoration: none; }
+    .ops-pager .is-current { background: var(--ink, #14181F); color: var(--ivory, #F7F4ED); border-color: var(--ink, #14181F); }
+    @media (max-width: 900px) { .ops-filter-bar { grid-template-columns: 1fr 1fr; } }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="ops-page">
+
+    <header class="ops-head">
+        <div>
+            <div class="ops-head__eyebrow">Opérations &middot; Guichet</div>
+            <h1 class="ops-head__title">Transactions</h1>
+            <div class="ops-head__sub">Registre complet des dépôts, retraits et virements.</div>
+        </div>
+        <div class="ops-head__actions">
+            <a href="{% url 'transactions:deposit' %}" class="btn btn--primary">Dépôt</a>
+            <a href="{% url 'transactions:withdrawal' %}" class="btn btn--outline">Retrait</a>
+            <a href="{% url 'transactions:transfer' %}" class="btn btn--ghost">Virement</a>
+        </div>
+    </header>
+
+    <section class="ops-section">
+        <div class="section-label" style="margin-bottom:12px;">Filtres</div>
+        <form method="get" class="ops-filter-bar">
+            <div>{{ search_form.query }}</div>
+            <div>{{ filter_form.transaction_type }}</div>
+            <div>{{ filter_form.status }}</div>
+            <div>{{ filter_form.date_from }}</div>
+            <button type="submit" class="btn btn--outline">Appliquer</button>
+        </form>
+    </section>
+
+    <section class="ops-section">
+        <div class="section-label" style="margin-bottom:12px;">Journal</div>
+        <div class="ops-table-wrap">
+            <table class="data-table table mb-0" style="width:100%;">
+                <thead>
+                    <tr>
+                        <th>Identifiant</th>
+                        <th>Type</th>
+                        <th class="text-end">Montant</th>
+                        <th>De &rarr; Vers</th>
+                        <th>Statut</th>
+                        <th>Date</th>
+                        <th class="text-end"></th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for t in transactions %}
+                    <tr>
+                        <td><span class="ops-mono">{{ t.transaction_id|truncatechars:18 }}</span></td>
+                        <td>
+                            {% if t.transaction_type == 'deposit' %}<span class="tag tag--positive">{{ t.get_transaction_type_display }}</span>
+                            {% elif t.transaction_type == 'withdrawal' %}<span class="tag tag--negative">{{ t.get_transaction_type_display }}</span>
+                            {% elif t.transaction_type == 'transfer' %}<span class="tag tag--neutral">{{ t.get_transaction_type_display }}</span>
+                            {% else %}<span class="tag tag--neutral">{{ t.get_transaction_type_display }}</span>{% endif %}
+                        </td>
+                        <td class="text-end">
+                            <span class="ops-currency {% if t.transaction_type == 'deposit' %}figure--positive{% elif t.transaction_type == 'withdrawal' %}figure--negative{% endif %}">
+                                {% if t.transaction_type == 'deposit' %}+{% elif t.transaction_type == 'withdrawal' %}&minus;{% endif %}{{ t.amount|floatformat:2 }}<span class="ops-suffix">MAD</span>
+                            </span>
+                        </td>
+                        <td><span class="ops-mono">{{ t.source_account.account_number|default:"&mdash;" }}</span> <span style="color:var(--smoke,#6B6F78)">&rarr;</span> <span class="ops-mono">{{ t.destination_account.account_number|default:"&mdash;" }}</span></td>
+                        <td>
+                            {% if t.status == 'completed' %}<span class="tag tag--positive">{{ t.get_status_display }}</span>
+                            {% elif t.status == 'pending' %}<span class="tag tag--caution">{{ t.get_status_display }}</span>
+                            {% elif t.status == 'failed' %}<span class="tag tag--negative">{{ t.get_status_display }}</span>
+                            {% else %}<span class="tag tag--neutral">{{ t.get_status_display }}</span>{% endif %}
+                        </td>
+                        <td><span class="ops-mono">{{ t.created_at|date:"d/m/Y H:i" }}</span></td>
+                        <td class="text-end"><a href="{% url 'transactions:detail' t.pk %}" class="btn btn--ghost" style="padding:6px 14px;">Voir</a></td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="7">
+                        <div class="empty-state">
+                            <div class="section-label">Journal vide</div>
+                            <div class="empty-state__title">Aucune transaction enregistrée</div>
+                            <div class="empty-state__body">Initiez un dépôt, un retrait ou un virement pour alimenter le registre.</div>
+                        </div>
+                    </td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% if is_paginated %}
+        <div class="ops-pager">
+            {% if page_obj.has_previous %}
+                <a href="?page=1{% if request.GET.query %}&query={{ request.GET.query }}{% endif %}{% if request.GET.transaction_type %}&transaction_type={{ request.GET.transaction_type }}{% endif %}{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}{% if request.GET.date_from %}&date_from={{ request.GET.date_from }}{% endif %}">&laquo;</a>
+                <a href="?page={{ page_obj.previous_page_number }}{% if request.GET.query %}&query={{ request.GET.query }}{% endif %}{% if request.GET.transaction_type %}&transaction_type={{ request.GET.transaction_type }}{% endif %}{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}{% if request.GET.date_from %}&date_from={{ request.GET.date_from }}{% endif %}">&lsaquo;</a>
+            {% endif %}
+            <span class="is-current">{{ page_obj.number }} / {{ paginator.num_pages }}</span>
+            {% if page_obj.has_next %}
+                <a href="?page={{ page_obj.next_page_number }}{% if request.GET.query %}&query={{ request.GET.query }}{% endif %}{% if request.GET.transaction_type %}&transaction_type={{ request.GET.transaction_type }}{% endif %}{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}{% if request.GET.date_from %}&date_from={{ request.GET.date_from }}{% endif %}">&rsaquo;</a>
+                <a href="?page={{ paginator.num_pages }}{% if request.GET.query %}&query={{ request.GET.query }}{% endif %}{% if request.GET.transaction_type %}&transaction_type={{ request.GET.transaction_type }}{% endif %}{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}{% if request.GET.date_from %}&date_from={{ request.GET.date_from }}{% endif %}">&raquo;</a>
+            {% endif %}
+        </div>
+        {% endif %}
+    </section>
+
+</div>
+{% endblock %}

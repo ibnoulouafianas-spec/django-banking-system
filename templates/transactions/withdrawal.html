@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+
+{% block title %}Retrait — {{ APP_NAME }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .ops-page { padding: 40px clamp(20px, 4vw, 64px) 80px; background: var(--ivory, #F7F4ED); }
+    .ops-head { padding-bottom: 24px; border-bottom: 1px solid var(--rule, rgba(20,24,31,.12)); }
+    .ops-head__eyebrow { font-family: 'Onest', sans-serif; font-size: 11px; letter-spacing: .32em; text-transform: uppercase; color: var(--smoke, #6B6F78); }
+    .ops-head__title { font-family: 'Fraunces', serif; font-weight: 400; font-size: clamp(32px, 4vw, 40px); letter-spacing: -.02em; margin: 8px 0 0; color: var(--ink, #14181F); }
+    .ops-head__sub { font-family: 'Fraunces', serif; font-style: italic; font-size: 16px; color: var(--smoke, #6B6F78); margin-top: 6px; max-width: 60ch; }
+    .ops-form-wrap { max-width: 640px; margin: 40px auto 0; }
+    .ops-field { margin-bottom: 28px; }
+    .ops-label { display: block; font-family: 'Onest', sans-serif; font-size: 10px; letter-spacing: .22em; text-transform: uppercase; color: var(--smoke, #6B6F78); margin-bottom: 8px; font-weight: 600; }
+    .ops-label .req { color: var(--negative, #8E2A2A); margin-left: 4px; }
+    .ops-form-wrap .form-control, .ops-form-wrap .form-select, .ops-form-wrap input, .ops-form-wrap select, .ops-form-wrap textarea { width: 100%; background: transparent; border: 0; border-bottom: 1px solid var(--rule, rgba(20,24,31,.22)); border-radius: 0; padding: 10px 0 12px; font-family: 'Onest', sans-serif; font-size: 15px; color: var(--ink, #14181F); }
+    .ops-form-wrap .form-control:focus, .ops-form-wrap .form-select:focus, .ops-form-wrap input:focus, .ops-form-wrap textarea:focus { outline: none; border-bottom-color: var(--ink, #14181F); box-shadow: none; }
+    .ops-amount { display: flex; align-items: baseline; gap: 10px; border-bottom: 1px solid var(--rule, rgba(20,24,31,.22)); padding-bottom: 8px; }
+    .ops-amount input { border: 0 !important; padding: 8px 0 !important; font-family: 'Fraunces', serif !important; font-size: 32px !important; font-variant-numeric: tabular-nums; }
+    .ops-amount .ops-suffix { font-family: 'Onest', sans-serif; font-size: 12px; color: var(--smoke, #6B6F78); letter-spacing: .12em; }
+    .ops-err { font-size: 12px; color: var(--negative, #8E2A2A); margin-top: 6px; font-style: italic; }
+    .ops-alert { background: rgba(142,42,42,.06); border-left: 2px solid var(--negative, #8E2A2A); padding: 12px 16px; margin-bottom: 24px; font-size: 13px; color: var(--negative, #8E2A2A); }
+    .ops-submit { display: flex; justify-content: flex-end; gap: 12px; margin-top: 32px; padding-top: 24px; border-top: 1px solid var(--rule, rgba(20,24,31,.12)); }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="ops-page">
+
+    <header class="ops-head">
+        <div class="ops-head__eyebrow">Opérations &middot; Guichet</div>
+        <h1 class="ops-head__title">Retrait</h1>
+        <div class="ops-head__sub">Débiter un compte client. Vérifiez l'identité et le solde disponible avant validation.</div>
+    </header>
+
+    <div class="ops-form-wrap">
+        <form method="post" novalidate>
+            {% csrf_token %}
+            {% if form.non_field_errors %}
+            <div class="ops-alert">{{ form.non_field_errors.0 }}</div>
+            {% endif %}
+
+            <div class="ops-field">
+                <label class="ops-label">Compte source <span class="req">&middot;</span></label>
+                {{ form.account }}
+                {% if form.account.errors %}<div class="ops-err">{{ form.account.errors.0 }}</div>{% endif %}
+            </div>
+
+            <div class="ops-field">
+                <label class="ops-label">Montant <span class="req">&middot;</span></label>
+                <div class="ops-amount">
+                    {{ form.amount }}
+                    <span class="ops-suffix">MAD</span>
+                </div>
+                {% if form.amount.errors %}<div class="ops-err">{{ form.amount.errors.0 }}</div>{% endif %}
+            </div>
+
+            <div class="ops-field">
+                <label class="ops-label">Description</label>
+                {{ form.description }}
+                {% if form.description.errors %}<div class="ops-err">{{ form.description.errors.0 }}</div>{% endif %}
+            </div>
+
+            <div class="ops-submit">
+                <a href="{% url 'transactions:list' %}" class="btn btn--ghost">Annuler</a>
+                <button type="submit" class="btn btn--primary">Confirmer le retrait</button>
+            </div>
+        </form>
+    </div>
+
+</div>
+{% endblock %}
