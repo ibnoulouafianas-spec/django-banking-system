@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if is_update %}Modifier l'employé{% else %}Nouvel employé{% endif %} — {{ APP_NAME }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-4 py-4" style="max-width: 1200px;">
+
+    {# ---------- EDITORIAL HEADER ---------- #}
+    <header class="mb-2">
+        <span class="section-label section-label--accent">{% if is_update %}Édition{% else %}Inscription{% endif %}</span>
+        <h1 style="font-family:'Fraunces',serif; font-weight:500; font-size:2.2rem; letter-spacing:-0.01em; margin:.25rem 0 .1rem;">
+            {% if is_update %}Modifier l'employé{% else %}Nouvel employé{% endif %}
+        </h1>
+        <p style="font-family:'Fraunces',serif; font-style:italic; color:var(--graphite); margin:0;">
+            {% if is_update %}Mise à jour des informations professionnelles.{% else %}Inscrire un nouveau collaborateur à la Maison.{% endif %}
+        </p>
+    </header>
+    <hr class="rule mb-4">
+
+    <div class="row g-4">
+        {% if not is_update %}
+        {# ---------- USER ACCOUNT SECTION (creation only) ---------- #}
+        <div class="col-md-6">
+            <span class="section-label d-block mb-2">Compte utilisateur · I.</span>
+            <hr class="rule rule--soft mb-3">
+            <div class="surface" style="padding:28px 30px;">
+                <form method="post">
+                    {% csrf_token %}
+                    {% for field in user_form %}
+                    <div class="mb-3">
+                        <label class="form-label" style="font-size:.72rem; text-transform:uppercase; letter-spacing:.1em; color:var(--graphite);">{{ field.label }}</label>
+                        {{ field }}
+                        {% if field.errors %}<div class="text-danger small mt-1">{{ field.errors.0 }}</div>{% endif %}
+                    </div>
+                    {% endfor %}
+                    <hr class="rule rule--soft my-3">
+                    <button type="submit" class="btn btn--primary w-100">Créer l'employé</button>
+                </form>
+            </div>
+        </div>
+        {% endif %}
+
+        {# ---------- EMPLOYEE DETAILS SECTION ---------- #}
+        <div class="col-md-6">
+            <span class="section-label d-block mb-2">Données professionnelles · {% if is_update %}I.{% else %}II.{% endif %}</span>
+            <hr class="rule rule--soft mb-3">
+            <div class="surface" style="padding:28px 30px;">
+                <form method="post">
+                    {% csrf_token %}
+                    {% for field in form %}
+                    <div class="mb-3">
+                        <label class="form-label" style="font-size:.72rem; text-transform:uppercase; letter-spacing:.1em; color:var(--graphite);">{{ field.label }}</label>
+                        {{ field }}
+                        {% if field.errors %}<div class="text-danger small mt-1">{{ field.errors.0 }}</div>{% endif %}
+                    </div>
+                    {% endfor %}
+                    <hr class="rule rule--soft my-3">
+                    <button type="submit" class="btn btn--primary w-100">Enregistrer</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <hr class="rule mt-4 mb-3">
+    <div class="d-flex justify-content-end">
+        <a href="{% url 'employees:list' %}" class="btn btn--ghost">Retour à la liste</a>
+    </div>
+</div>
+{% endblock %}

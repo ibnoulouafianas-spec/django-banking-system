@@ -1,0 +1,198 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ employee.user.get_full_name }} — {{ APP_NAME }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-4 py-4" style="max-width: 1400px;">
+
+    {# ---------- EDITORIAL HEADER ---------- #}
+    <header class="d-flex justify-content-between align-items-end flex-wrap gap-3 mb-2">
+        <div>
+            <span class="section-label section-label--accent">Fiche employé</span>
+            <h1 style="font-family:'Fraunces',serif; font-weight:500; font-size:2.4rem; letter-spacing:-0.01em; margin:.25rem 0 .1rem;">
+                {{ employee.user.get_full_name }}
+            </h1>
+            <p style="font-family:'Fraunces',serif; font-style:italic; color:var(--graphite); margin:0;">
+                {{ employee.position }} — matricule <span style="font-family:'JetBrains Mono',monospace; font-style:normal;">{{ employee.employee_id }}</span>
+            </p>
+        </div>
+        <div class="d-flex gap-2 flex-wrap">
+            <a href="{% url 'employees:edit' employee.pk %}" class="btn btn--outline">Modifier</a>
+            {% if employee.status == 'active' %}
+            <form method="post" action="{% url 'employees:deactivate' employee.pk %}" style="display:inline;">{% csrf_token %}
+                <button type="submit" class="btn btn--ghost">Désactiver</button>
+            </form>
+            {% else %}
+            <form method="post" action="{% url 'employees:activate' employee.pk %}" style="display:inline;">{% csrf_token %}
+                <button type="submit" class="btn btn--outline">Réactiver</button>
+            </form>
+            {% endif %}
+            <button type="button" class="btn btn--outline" data-bs-toggle="modal" data-bs-target="#deleteModal" style="color:var(--negative); border-color:var(--negative);">Supprimer</button>
+        </div>
+    </header>
+    <hr class="rule mb-4">
+
+    <div class="row g-4">
+        {# ---------- LEFT — IDENTITY ---------- #}
+        <div class="col-md-4">
+            <div class="surface" style="padding:32px 28px;">
+                <div class="text-center mb-3">
+                    {% if employee.user.profile_picture %}
+                    <img src="{{ employee.user.profile_picture.url }}" alt="" style="width:130px; height:130px; border-radius:8px; object-fit:cover; border:1px solid var(--rule);">
+                    {% else %}
+                    <div style="width:130px; height:130px; border-radius:8px; background:var(--cream); display:flex; align-items:center; justify-content:center; font-family:'Fraunces',serif; font-size:3.4rem; color:var(--ink); margin:0 auto; border:1px solid var(--rule);">
+                        {{ employee.user.first_name|first|upper }}{{ employee.user.last_name|first|upper }}
+                    </div>
+                    {% endif %}
+                </div>
+                <h3 style="font-family:'Fraunces',serif; font-weight:500; font-size:1.45rem; text-align:center; margin:.4rem 0 .5rem;">{{ employee.user.get_full_name }}</h3>
+                <div class="text-center mb-3">
+                    {% if employee.status == 'active' %}<span class="tag tag--positive">{{ employee.get_status_display }}</span>
+                    {% elif employee.status == 'inactive' %}<span class="tag tag--negative">{{ employee.get_status_display }}</span>
+                    {% else %}<span class="tag tag--caution">{{ employee.get_status_display }}</span>{% endif %}
+                </div>
+
+                <hr class="rule rule--soft my-3">
+
+                <dl class="mb-0" style="font-family:'Onest',sans-serif; font-size:.88rem;">
+                    <div class="mb-2 d-flex justify-content-between gap-2">
+                        <dt style="font-family:'Onest',sans-serif; font-size:.72rem; text-transform:uppercase; letter-spacing:.1em; color:var(--smoke); font-weight:500; align-self:center;">Matricule</dt>
+                        <dd class="mb-0" style="font-family:'JetBrains Mono',monospace; text-align:right;">{{ employee.employee_id }}</dd>
+                    </div>
+                    <div class="mb-2 d-flex justify-content-between gap-2">
+                        <dt style="font-family:'Onest',sans-serif; font-size:.72rem; text-transform:uppercase; letter-spacing:.1em; color:var(--smoke); font-weight:500; align-self:center;">Poste</dt>
+                        <dd class="mb-0" style="font-family:'Fraunces',serif; text-align:right;">{{ employee.position }}</dd>
+                    </div>
+                    <div class="mb-2 d-flex justify-content-between gap-2">
+                        <dt style="font-family:'Onest',sans-serif; font-size:.72rem; text-transform:uppercase; letter-spacing:.1em; color:var(--smoke); font-weight:500; align-self:center;">Service</dt>
+                        <dd class="mb-0" style="text-align:right;">{{ employee.department|default:"—" }}</dd>
+                    </div>
+                    <div class="mb-2 d-flex justify-content-between gap-2">
+                        <dt style="font-family:'Onest',sans-serif; font-size:.72rem; text-transform:uppercase; letter-spacing:.1em; color:var(--smoke); font-weight:500; align-self:center;">Embauche</dt>
+                        <dd class="mb-0" style="font-family:'JetBrains Mono',monospace; text-align:right;">{{ employee.hire_date|date:"d/m/Y" }}</dd>
+                    </div>
+                    <hr class="rule rule--soft my-2">
+                    <div class="mb-1">
+                        <dt style="font-family:'Onest',sans-serif; font-size:.72rem; text-transform:uppercase; letter-spacing:.1em; color:var(--smoke); font-weight:500;">Email</dt>
+                        <dd class="mb-0" style="word-break:break-all; font-size:.85rem;">{{ employee.user.email }}</dd>
+                    </div>
+                </dl>
+            </div>
+        </div>
+
+        {# ---------- RIGHT — PERMISSIONS & ACTIVITY ---------- #}
+        <div class="col-md-8">
+            <section class="mb-4">
+                <span class="section-label section-label--accent d-block mb-2">Habilitations</span>
+                <hr class="rule mb-3">
+                <div class="surface" style="padding:24px 26px;">
+                    <div class="row g-2">
+                        <div class="col-md-6">
+                            <div style="display:flex; align-items:center; gap:.6rem; padding:.6rem 0; border-bottom:1px solid var(--rule);">
+                                <span style="font-family:'JetBrains Mono',monospace; font-size:1rem; color: {% if employee.can_process_transactions %}var(--positive){% else %}var(--negative){% endif %};">{% if employee.can_process_transactions %}&#x2714;{% else %}&#x2716;{% endif %}</span>
+                                <span style="font-family:'Fraunces',serif; font-size:.95rem;">Traiter les opérations</span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div style="display:flex; align-items:center; gap:.6rem; padding:.6rem 0; border-bottom:1px solid var(--rule);">
+                                <span style="font-family:'JetBrains Mono',monospace; font-size:1rem; color: {% if employee.can_open_accounts %}var(--positive){% else %}var(--negative){% endif %};">{% if employee.can_open_accounts %}&#x2714;{% else %}&#x2716;{% endif %}</span>
+                                <span style="font-family:'Fraunces',serif; font-size:.95rem;">Ouvrir des comptes</span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div style="display:flex; align-items:center; gap:.6rem; padding:.6rem 0; border-bottom:1px solid var(--rule);">
+                                <span style="font-family:'JetBrains Mono',monospace; font-size:1rem; color: {% if employee.can_manage_customers %}var(--positive){% else %}var(--negative){% endif %};">{% if employee.can_manage_customers %}&#x2714;{% else %}&#x2716;{% endif %}</span>
+                                <span style="font-family:'Fraunces',serif; font-size:.95rem;">Gérer la clientèle</span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div style="display:flex; align-items:center; gap:.6rem; padding:.6rem 0; border-bottom:1px solid var(--rule);">
+                                <span style="font-family:'JetBrains Mono',monospace; font-size:1rem; color: {% if employee.can_view_reports %}var(--positive){% else %}var(--negative){% endif %};">{% if employee.can_view_reports %}&#x2714;{% else %}&#x2716;{% endif %}</span>
+                                <span style="font-family:'Fraunces',serif; font-size:.95rem;">Consulter les rapports</span>
+                            </div>
+                        </div>
+                    </div>
+                    {% if employee.max_transaction_limit %}
+                    <hr class="rule rule--soft my-3">
+                    <div class="d-flex justify-content-between align-items-baseline">
+                        <span class="section-label">Plafond d'opération</span>
+                        <span style="font-family:'Fraunces',serif; font-weight:500; font-size:1.15rem;">{{ employee.max_transaction_limit|floatformat:2 }} <span style="font-family:'Onest',sans-serif; font-size:.78rem; color:var(--smoke);">MAD</span></span>
+                    </div>
+                    {% endif %}
+                    {% if employee.notes %}
+                    <hr class="rule rule--soft my-3">
+                    <span class="section-label d-block mb-1">Notes</span>
+                    <p style="font-family:'Fraunces',serif; font-style:italic; font-size:.95rem; margin:0;">{{ employee.notes }}</p>
+                    {% endif %}
+                </div>
+            </section>
+
+            <section>
+                <span class="section-label section-label--accent d-block mb-2">Opérations récemment traitées</span>
+                <hr class="rule mb-3">
+                <div class="surface surface--flush">
+                    <table class="data-table mb-0">
+                        <thead>
+                            <tr>
+                                <th style="width:22%;">Identifiant</th>
+                                <th>Nature</th>
+                                <th class="num">Montant</th>
+                                <th>Statut</th>
+                                <th>Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for t in recent_transactions %}
+                            <tr>
+                                <td><code style="font-family:'JetBrains Mono',monospace; font-size:.78rem;">{{ t.transaction_id|truncatechars:18 }}</code></td>
+                                <td>{{ t.get_transaction_type_display }}</td>
+                                <td class="num" style="font-family:'Fraunces',serif; font-weight:500;">{{ t.amount|floatformat:2 }}</td>
+                                <td>
+                                    {% if t.status == 'completed' %}<span class="tag tag--positive">{{ t.get_status_display }}</span>
+                                    {% elif t.status == 'pending' %}<span class="tag tag--caution">{{ t.get_status_display }}</span>
+                                    {% else %}<span class="tag tag--negative">{{ t.get_status_display }}</span>{% endif %}
+                                </td>
+                                <td style="font-family:'JetBrains Mono',monospace; font-size:.78rem; color:var(--smoke);">{{ t.created_at|date:"d/m/Y H:i" }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="5">
+                                    <div class="empty-state" style="padding:32px 16px;">
+                                        <span class="section-label">Activité</span>
+                                        <p class="empty-state__title">Aucune opération traitée</p>
+                                        <p class="empty-state__body">Cet employé n'a encore traité aucune opération.</p>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+    </div>
+</div>
+
+{# ---------- DELETE MODAL ---------- #}
+<div class="modal fade" id="deleteModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content" style="border-radius:6px; border:1px solid var(--rule); background:var(--ivory);">
+            <div class="modal-header" style="border-bottom:1px solid var(--rule);">
+                <h5 class="modal-title" style="font-family:'Fraunces',serif; font-weight:500;">Confirmer la suppression</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" style="font-family:'Onest',sans-serif; text-align:left;">
+                <span class="tag tag--caution mb-2 d-inline-block">Action définitive</span>
+                <p class="mb-0">Supprimer l'employé <strong>{{ employee.user.get_full_name }}</strong> ? Le compte utilisateur associé sera également supprimé.</p>
+            </div>
+            <div class="modal-footer" style="border-top:1px solid var(--rule);">
+                <button type="button" class="btn btn--ghost" data-bs-dismiss="modal">Annuler</button>
+                <form method="post" action="{% url 'employees:delete' employee.pk %}" style="display:inline;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn--primary" style="background:var(--negative); border-color:var(--negative);">Supprimer</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
