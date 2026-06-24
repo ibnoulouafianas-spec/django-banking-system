@@ -1,0 +1,256 @@
+{% load static %}
+<nav class="sidebar sidebar--maison">
+    <div class="sidebar-header">
+        <a href="{% url 'dashboard:index' %}" class="sidebar-brand">
+            <span class="sidebar-brand__mark">M</span>
+            <span class="sidebar-brand__wordmark sidebar-text">{{ AGENCY_NAME|default:"Maison Bancaire" }}</span>
+        </a>
+        <button class="sidebar-toggler d-lg-none" id="sidebarToggle" aria-label="Fermer">
+            <i class="bi bi-x-lg"></i>
+        </button>
+    </div>
+
+    <div class="rule rule--sidebar"></div>
+
+    {# ============================== CLIENT ============================== #}
+    {% if user.role == 'customer' %}
+    <div class="sidebar-section">
+        <div class="section-label sidebar-section__label sidebar-text">Espace client</div>
+        <ul class="sidebar-nav">
+            <li class="nav-item">
+                <a href="{% url 'dashboard:index' %}" class="nav-link {% if request.resolver_match.app_name == 'dashboard' %}active{% endif %}">
+                    <i class="bi bi-house-door"></i><span class="sidebar-text">Consulter compte</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="{% url 'transactions:customer_transfer' %}" class="nav-link {% if 'virement' in request.path %}active{% endif %}">
+                    <i class="bi bi-send"></i><span class="sidebar-text">Effectuer opérations</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="{% url 'cards:list' %}" class="nav-link {% if request.resolver_match.app_name == 'cards' %}active{% endif %}">
+                    <i class="bi bi-credit-card-2-front"></i><span class="sidebar-text">Gérer mes cartes</span>
+                </a>
+            </li>
+        </ul>
+    </div>
+    <div class="sidebar-section">
+        <div class="section-label sidebar-section__label sidebar-text">Services</div>
+        <ul class="sidebar-nav">
+            <li class="nav-item">
+                <a href="{% url 'credits:list' %}" class="nav-link {% if request.resolver_match.app_name == 'credits' %}active{% endif %}">
+                    <i class="bi bi-cash-coin"></i><span class="sidebar-text">Demander un crédit</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="{% url 'customers:demand_list' %}" class="nav-link {% if 'demands' in request.path %}active{% endif %}">
+                    <i class="bi bi-file-earmark-text"></i><span class="sidebar-text">Mes demandes</span>
+                </a>
+            </li>
+        </ul>
+    </div>
+
+    {# ============================ AGENT BANCAIRE ============================ #}
+    {% elif user.role == 'employee' %}
+    <div class="sidebar-section">
+        <div class="section-label sidebar-section__label sidebar-text">Tableau de bord</div>
+        <ul class="sidebar-nav">
+            <li class="nav-item">
+                <a href="{% url 'dashboard:index' %}" class="nav-link {% if request.resolver_match.app_name == 'dashboard' %}active{% endif %}">
+                    <i class="bi bi-grid-1x2"></i><span class="sidebar-text">Vue d'ensemble</span>
+                </a>
+            </li>
+        </ul>
+    </div>
+    <div class="sidebar-section">
+        <div class="section-label sidebar-section__label sidebar-text">Clientèle</div>
+        <ul class="sidebar-nav">
+            <li class="nav-item">
+                <a href="{% url 'customers:list' %}" class="nav-link {% if request.resolver_match.app_name == 'customers' and 'demands' not in request.path %}active{% endif %}">
+                    <i class="bi bi-people"></i><span class="sidebar-text">Gérer clients</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="{% url 'bank_accounts:list' %}" class="nav-link {% if request.resolver_match.app_name == 'bank_accounts' %}active{% endif %}">
+                    <i class="bi bi-wallet2"></i><span class="sidebar-text">Gérer comptes</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="{% url 'customers:demand_list' %}" class="nav-link {% if 'demands' in request.path %}active{% endif %}">
+                    <i class="bi bi-file-earmark-text"></i><span class="sidebar-text">Demandes clients</span>
+                </a>
+            </li>
+        </ul>
+    </div>
+    <div class="sidebar-section">
+        <div class="section-label sidebar-section__label sidebar-text">Opérations</div>
+        <ul class="sidebar-nav">
+            <li class="nav-item">
+                <a href="#opsAgent" class="nav-link nav-link--toggle" data-bs-toggle="collapse" role="button">
+                    <i class="bi bi-arrow-left-right"></i><span class="sidebar-text">Opérations guichet</span>
+                    <i class="bi bi-chevron-down ms-auto nav-link__chevron"></i>
+                </a>
+                <ul class="collapse nav-submenu {% if request.resolver_match.app_name == 'transactions' %}show{% endif %}" id="opsAgent">
+                    <li><a href="{% url 'transactions:list' %}" class="nav-link"><i class="bi bi-list-ul"></i><span class="sidebar-text">Toutes les transactions</span></a></li>
+                    <li><a href="{% url 'transactions:deposit' %}" class="nav-link"><i class="bi bi-plus-circle"></i><span class="sidebar-text">Dépôt</span></a></li>
+                    <li><a href="{% url 'transactions:withdrawal' %}" class="nav-link"><i class="bi bi-dash-circle"></i><span class="sidebar-text">Retrait</span></a></li>
+                    <li><a href="{% url 'transactions:transfer' %}" class="nav-link"><i class="bi bi-send"></i><span class="sidebar-text">Virement</span></a></li>
+                </ul>
+            </li>
+            <li class="nav-item">
+                <a href="#creditsAgent" class="nav-link nav-link--toggle" data-bs-toggle="collapse" role="button">
+                    <i class="bi bi-cash-coin"></i><span class="sidebar-text">Traiter crédits</span>
+                    <i class="bi bi-chevron-down ms-auto nav-link__chevron"></i>
+                </a>
+                <ul class="collapse nav-submenu {% if request.resolver_match.app_name == 'credits' %}show{% endif %}" id="creditsAgent">
+                    <li><a href="{% url 'credits:list' %}" class="nav-link"><i class="bi bi-list-ul"></i><span class="sidebar-text">Demandes de crédit</span></a></li>
+                    <li><a href="{% url 'credits:products' %}" class="nav-link"><i class="bi bi-tags"></i><span class="sidebar-text">Produits</span></a></li>
+                </ul>
+            </li>
+        </ul>
+    </div>
+
+    {# ============================ CHEF D'AGENCE ============================ #}
+    {% elif user.role == 'chef_agence' %}
+    <div class="sidebar-section">
+        <div class="section-label sidebar-section__label sidebar-text">Direction</div>
+        <ul class="sidebar-nav">
+            <li class="nav-item">
+                <a href="{% url 'dashboard:index' %}" class="nav-link {% if request.resolver_match.app_name == 'dashboard' %}active{% endif %}">
+                    <i class="bi bi-grid-1x2"></i><span class="sidebar-text">Tableau de bord</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="{% url 'branches:kpi' %}" class="nav-link {% if 'kpi' in request.path %}active{% endif %}">
+                    <i class="bi bi-graph-up"></i><span class="sidebar-text">Piloter agence (KPI)</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="{% url 'branches:team' %}" class="nav-link {% if 'team' in request.path %}active{% endif %}">
+                    <i class="bi bi-people-fill"></i><span class="sidebar-text">Superviser équipes</span>
+                </a>
+            </li>
+        </ul>
+    </div>
+    <div class="sidebar-section">
+        <div class="section-label sidebar-section__label sidebar-text">Contrôle & risques</div>
+        <ul class="sidebar-nav">
+            <li class="nav-item">
+                <a href="{% url 'transactions:approval_queue' %}" class="nav-link {% if 'approvals' in request.path %}active{% endif %}">
+                    <i class="bi bi-shield-check"></i><span class="sidebar-text">Valider opérations sensibles</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="{% url 'credits:risk_dashboard' %}" class="nav-link {% if 'risk-dashboard' in request.path %}active{% endif %}">
+                    <i class="bi bi-shield-exclamation"></i><span class="sidebar-text">Crédits &amp; risques</span>
+                </a>
+            </li>
+        </ul>
+    </div>
+    <div class="sidebar-section">
+        <div class="section-label sidebar-section__label sidebar-text">Relations</div>
+        <ul class="sidebar-nav">
+            <li class="nav-item">
+                <a href="{% url 'branches:vip_customers' %}" class="nav-link {% if 'vip' in request.path %}active{% endif %}">
+                    <i class="bi bi-star"></i><span class="sidebar-text">Relation client VIP</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="{% url 'branches:list' %}" class="nav-link {% if request.resolver_match.app_name == 'branches' and 'kpi' not in request.path and 'team' not in request.path and 'vip' not in request.path %}active{% endif %}">
+                    <i class="bi bi-building"></i><span class="sidebar-text">Mon agence</span>
+                </a>
+            </li>
+        </ul>
+    </div>
+
+    {# ============================ ADMINISTRATEUR ============================ #}
+    {% elif user.role == 'admin' or user.is_superuser %}
+    <div class="sidebar-section">
+        <div class="section-label sidebar-section__label sidebar-text">Pilotage</div>
+        <ul class="sidebar-nav">
+            <li class="nav-item">
+                <a href="{% url 'dashboard:index' %}" class="nav-link {% if request.resolver_match.app_name == 'dashboard' %}active{% endif %}">
+                    <i class="bi bi-grid-1x2"></i><span class="sidebar-text">Tableau de bord</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="{% url 'core:admin_hub' %}" class="nav-link {% if request.resolver_match.url_name == 'admin_hub' %}active{% endif %}">
+                    <i class="bi bi-gear-wide-connected"></i><span class="sidebar-text">Tableau admin</span>
+                </a>
+            </li>
+        </ul>
+    </div>
+    <div class="sidebar-section">
+        <div class="section-label sidebar-section__label sidebar-text">Administration</div>
+        <ul class="sidebar-nav">
+            <li class="nav-item">
+                <a href="{% url 'employees:list' %}" class="nav-link {% if request.resolver_match.app_name == 'employees' %}active{% endif %}">
+                    <i class="bi bi-person-badge"></i><span class="sidebar-text">Gérer utilisateurs</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="#rolesAdmin" class="nav-link nav-link--toggle" data-bs-toggle="collapse" role="button">
+                    <i class="bi bi-shield-fill-check"></i><span class="sidebar-text">Rôles &amp; permissions</span>
+                    <i class="bi bi-chevron-down ms-auto nav-link__chevron"></i>
+                </a>
+                <ul class="collapse nav-submenu {% if 'roles' in request.path or 'permissions' in request.path %}show{% endif %}" id="rolesAdmin">
+                    <li><a href="{% url 'core:role_list' %}" class="nav-link"><i class="bi bi-shield"></i><span class="sidebar-text">Rôles</span></a></li>
+                    <li><a href="{% url 'core:permission_list' %}" class="nav-link"><i class="bi bi-key"></i><span class="sidebar-text">Gestion accès</span></a></li>
+                </ul>
+            </li>
+            <li class="nav-item">
+                <a href="{% url 'core:config_list' %}" class="nav-link {% if 'config' in request.path %}active{% endif %}">
+                    <i class="bi bi-sliders"></i><span class="sidebar-text">Configurer système</span>
+                </a>
+            </li>
+        </ul>
+    </div>
+    <div class="sidebar-section">
+        <div class="section-label sidebar-section__label sidebar-text">Surveillance</div>
+        <ul class="sidebar-nav">
+            <li class="nav-item">
+                <a href="{% url 'core:audit_log' %}" class="nav-link {% if 'audit' in request.path %}active{% endif %}">
+                    <i class="bi bi-journal-text"></i><span class="sidebar-text">Audit &amp; sécurité</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="{% url 'core:reporting_global' %}" class="nav-link {% if 'reporting' in request.path %}active{% endif %}">
+                    <i class="bi bi-bar-chart-line"></i><span class="sidebar-text">Reporting global</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="{% url 'core:backup_list' %}" class="nav-link {% if 'backup' in request.path %}active{% endif %}">
+                    <i class="bi bi-cloud-arrow-up"></i><span class="sidebar-text">Sauvegarde données</span>
+                </a>
+            </li>
+        </ul>
+    </div>
+    {% endif %}
+
+    <div class="sidebar-footer">
+        <div class="rule rule--sidebar"></div>
+        <div class="sidebar-identity">
+            {% if user.profile_picture %}
+            <img src="{{ user.profile_picture.url }}" alt="" class="sidebar-identity__avatar" width="44" height="44">
+            {% else %}
+            <div class="sidebar-identity__monogram">{{ user.first_name|first|upper }}{{ user.last_name|first|upper }}</div>
+            {% endif %}
+            <div class="sidebar-identity__meta sidebar-text">
+                <div class="sidebar-identity__name">{{ user.get_full_name|default:user.username }}</div>
+                <div class="sidebar-identity__role section-label">{{ user.get_role_display }}</div>
+            </div>
+        </div>
+        <ul class="sidebar-nav sidebar-nav--footer">
+            <li class="nav-item">
+                <a href="{% url 'accounts:profile' %}" class="nav-link">
+                    <i class="bi bi-person-circle"></i><span class="sidebar-text">Mon profil</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="{% url 'accounts:logout' %}" class="nav-link">
+                    <i class="bi bi-box-arrow-left"></i><span class="sidebar-text">Déconnexion</span>
+                </a>
+            </li>
+        </ul>
+    </div>
+</nav>

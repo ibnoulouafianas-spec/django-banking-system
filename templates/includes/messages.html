@@ -1,0 +1,49 @@
+{% if messages %}
+<div class="toast-stack">
+    {% for message in messages %}
+    {% with tag=message.tags %}
+    {% if tag == 'error' %}{% with kind='negative' %}
+    <div class="toast-banner toast-banner--{{ kind }} fade show" role="alert" data-bs-dismiss="alert">
+        <span class="toast-banner__bar" aria-hidden="true"></span>
+        <span class="toast-banner__icon"><i class="bi bi-x-octagon"></i></span>
+        <div class="toast-banner__body">
+            <span class="toast-banner__label section-label">Erreur</span>
+            <span class="toast-banner__msg">{{ message }}</span>
+        </div>
+        <button type="button" class="toast-banner__close btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button>
+    </div>
+    {% endwith %}{% elif tag == 'success' %}{% with kind='positive' %}
+    <div class="toast-banner toast-banner--{{ kind }} fade show" role="alert">
+        <span class="toast-banner__bar" aria-hidden="true"></span>
+        <span class="toast-banner__icon"><i class="bi bi-check2-circle"></i></span>
+        <div class="toast-banner__body">
+            <span class="toast-banner__label section-label">Confirmé</span>
+            <span class="toast-banner__msg">{{ message }}</span>
+        </div>
+        <button type="button" class="toast-banner__close btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button>
+    </div>
+    {% endwith %}{% elif tag == 'warning' %}{% with kind='caution' %}
+    <div class="toast-banner toast-banner--{{ kind }} fade show" role="alert">
+        <span class="toast-banner__bar" aria-hidden="true"></span>
+        <span class="toast-banner__icon"><i class="bi bi-exclamation-triangle"></i></span>
+        <div class="toast-banner__body">
+            <span class="toast-banner__label section-label">Attention</span>
+            <span class="toast-banner__msg">{{ message }}</span>
+        </div>
+        <button type="button" class="toast-banner__close btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button>
+    </div>
+    {% endwith %}{% else %}{% with kind='neutral' %}
+    <div class="toast-banner toast-banner--{{ kind }} fade show" role="alert">
+        <span class="toast-banner__bar" aria-hidden="true"></span>
+        <span class="toast-banner__icon"><i class="bi bi-info-circle"></i></span>
+        <div class="toast-banner__body">
+            <span class="toast-banner__label section-label">Information</span>
+            <span class="toast-banner__msg">{{ message }}</span>
+        </div>
+        <button type="button" class="toast-banner__close btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button>
+    </div>
+    {% endwith %}{% endif %}
+    {% endwith %}
+    {% endfor %}
+</div>
+{% endif %}

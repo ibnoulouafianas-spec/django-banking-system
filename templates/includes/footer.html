@@ -1,0 +1,15 @@
+<footer class="footer footer--maison mt-auto">
+    <div class="rule rule--footer"></div>
+    <div class="footer__inner">
+        <div class="footer__col footer__col--left">
+            <span class="section-label">&copy; {{ CURRENT_YEAR }} — {{ AGENCY_NAME|default:"Maison Bancaire" }}</span>
+        </div>
+        <div class="footer__col footer__col--center">
+            <i class="bi bi-shield-lock footer__shield" aria-hidden="true"></i>
+            <span class="footer__session">Session sécurisée &middot; {{ SESSION_TIMEOUT_MINUTES }} min</span>
+        </div>
+        <div class="footer__col footer__col--right">
+            <span class="footer__wordmark section-label">Maison Bancaire</span>
+        </div>
+    </div>
+</footer>

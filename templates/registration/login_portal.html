@@ -1,0 +1,342 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Bienvenue — {{ APP_NAME }}{% endblock %}
+
+{% block auth_content %}
+<div class="mb-portal">
+    <aside class="mb-portal__brand">
+        <div class="mb-portal__brand-mark">
+            <span class="mb-portal__crest">M·B</span>
+        </div>
+
+        <div class="mb-portal__brand-body">
+            <p class="mb-portal__eyebrow">Maison Bancaire</p>
+            <h1 class="mb-portal__wordmark">Maison<br>Bancaire.</h1>
+            <p class="mb-portal__tagline"><em>Système bancaire intégré · depuis 1973.</em></p>
+            <span class="mb-portal__hr"></span>
+            <p class="mb-portal__manifest">
+                Une banque privée, quatre espaces de travail.<br>
+                Choisissez l'entrée qui vous correspond.
+            </p>
+        </div>
+
+        <div class="mb-portal__brand-footer">
+            <span class="mb-portal__small-caps">Établissement agréé</span>
+            <span class="mb-portal__small-caps">N° {{ CURRENT_YEAR|default:"2026" }} / 0014</span>
+        </div>
+    </aside>
+
+    <main class="mb-portal__panel">
+        <header class="mb-portal__panel-head">
+            <span class="mb-portal__small-caps">Portail d'accès · {{ CURRENT_YEAR|default:"2026" }}</span>
+            <h2 class="mb-portal__title">Choisissez votre espace.</h2>
+            <p class="mb-portal__subtitle"><em>Chaque rôle dispose d'une entrée dédiée, d'outils et d'un niveau d'habilitation distincts.</em></p>
+        </header>
+
+        <div class="mb-portal__grid">
+            <a href="{% url 'accounts:login_client' %}{% if next %}?next={{ next }}{% endif %}" class="mb-rolecard" data-accent="sapphire">
+                <div class="mb-rolecard__top">
+                    <span class="mb-rolecard__num">01</span>
+                    <span class="mb-rolecard__tag">Particulier</span>
+                </div>
+                <h3 class="mb-rolecard__title">Client.</h3>
+                <p class="mb-rolecard__desc">Consulter mes comptes, virements, cartes et dossiers de crédit.</p>
+                <span class="mb-rolecard__rule"></span>
+                <span class="mb-rolecard__cta">→&nbsp;&nbsp;accéder à l'espace</span>
+            </a>
+
+            <a href="{% url 'accounts:login_agent' %}{% if next %}?next={{ next }}{% endif %}" class="mb-rolecard" data-accent="emerald">
+                <div class="mb-rolecard__top">
+                    <span class="mb-rolecard__num">02</span>
+                    <span class="mb-rolecard__tag">Front-office</span>
+                </div>
+                <h3 class="mb-rolecard__title">Agent bancaire.</h3>
+                <p class="mb-rolecard__desc">Guichet — gérer clients, comptes et opérations courantes au quotidien.</p>
+                <span class="mb-rolecard__rule"></span>
+                <span class="mb-rolecard__cta">→&nbsp;&nbsp;accéder à l'espace</span>
+            </a>
+
+            <a href="{% url 'accounts:login_chef' %}{% if next %}?next={{ next }}{% endif %}" class="mb-rolecard" data-accent="gold">
+                <div class="mb-rolecard__top">
+                    <span class="mb-rolecard__num">03</span>
+                    <span class="mb-rolecard__tag">Direction</span>
+                </div>
+                <h3 class="mb-rolecard__title">Chef d'agence.</h3>
+                <p class="mb-rolecard__desc">Piloter l'agence, superviser les équipes et valider les opérations sensibles.</p>
+                <span class="mb-rolecard__rule"></span>
+                <span class="mb-rolecard__cta">→&nbsp;&nbsp;accéder à l'espace</span>
+            </a>
+
+            <a href="{% url 'accounts:login_admin' %}{% if next %}?next={{ next }}{% endif %}" class="mb-rolecard" data-accent="burgundy">
+                <div class="mb-rolecard__top">
+                    <span class="mb-rolecard__num">04</span>
+                    <span class="mb-rolecard__tag">Système</span>
+                </div>
+                <h3 class="mb-rolecard__title">Administrateur.</h3>
+                <p class="mb-rolecard__desc">Rôles, audit, sauvegarde et reporting global de l'établissement.</p>
+                <span class="mb-rolecard__rule"></span>
+                <span class="mb-rolecard__cta">→&nbsp;&nbsp;accéder à l'espace</span>
+            </a>
+        </div>
+
+        <p class="mb-portal__caption"><em>Choisissez l'espace adapté à votre rôle.</em></p>
+
+        <footer class="mb-portal__foot">
+            <span class="mb-portal__small-caps">© {{ CURRENT_YEAR|default:"2026" }} · {{ AGENCY_NAME|default:"Maison Bancaire" }}</span>
+            <span class="mb-portal__small-caps">Confidentialité · Sécurité · Conformité</span>
+        </footer>
+    </main>
+</div>
+
+<style>
+    /* Reset the parent auth-wrapper decorations for portal */
+    .auth-wrapper { padding: 0 !important; background: #F7F4ED !important; min-height: 100vh; display: block; }
+    .auth-wrapper::before, .auth-wrapper::after { display: none !important; content: none !important; }
+
+    .mb-portal {
+        display: grid;
+        grid-template-columns: 40% 60%;
+        min-height: 100vh;
+        background: #F7F4ED;
+        color: #1B1A17;
+        font-family: 'Onest', system-ui, sans-serif;
+    }
+
+    /* ===== Brand panel (left) ===== */
+    .mb-portal__brand {
+        position: relative;
+        padding: 56px 64px;
+        background: #EFE9DC;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 32px;
+        border-right: 1px solid rgba(27,26,23,.10);
+    }
+    .mb-portal__brand::after {
+        content: "";
+        position: absolute;
+        top: 56px; bottom: 56px; right: 0;
+        width: 2px;
+        background: #B8975A;
+        transform: translateX(1px);
+    }
+    .mb-portal__brand-mark {
+        display: flex; align-items: center; gap: 14px;
+    }
+    .mb-portal__crest {
+        font-family: 'Fraunces', serif;
+        font-weight: 600;
+        font-size: 18px;
+        letter-spacing: .04em;
+        color: #1B1A17;
+        border: 1px solid #1B1A17;
+        padding: 6px 12px;
+        border-radius: 6px;
+    }
+    .mb-portal__eyebrow {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 11px;
+        letter-spacing: .22em;
+        text-transform: uppercase;
+        color: #6B665C;
+        margin: 0 0 24px;
+    }
+    .mb-portal__wordmark {
+        font-family: 'Fraunces', serif;
+        font-weight: 500;
+        font-size: clamp(56px, 6.4vw, 96px);
+        line-height: .92;
+        letter-spacing: -.025em;
+        margin: 0 0 28px;
+        color: #1B1A17;
+    }
+    .mb-portal__tagline {
+        font-family: 'Fraunces', serif;
+        font-size: 18px;
+        line-height: 1.5;
+        color: #3A372F;
+        margin: 0 0 28px;
+    }
+    .mb-portal__hr {
+        display: block;
+        width: 64px;
+        height: 1px;
+        background: #1B1A17;
+        margin: 0 0 28px;
+    }
+    .mb-portal__manifest {
+        font-size: 15px;
+        line-height: 1.7;
+        color: #4A463E;
+        max-width: 380px;
+        margin: 0;
+    }
+    .mb-portal__brand-footer {
+        display: flex; flex-direction: column; gap: 4px;
+    }
+    .mb-portal__small-caps {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 10px;
+        letter-spacing: .25em;
+        text-transform: uppercase;
+        color: #6B665C;
+    }
+
+    /* ===== Panel (right) ===== */
+    .mb-portal__panel {
+        padding: 56px 72px;
+        display: flex;
+        flex-direction: column;
+        gap: 40px;
+        background: #F7F4ED;
+    }
+    .mb-portal__panel-head { display: flex; flex-direction: column; gap: 14px; }
+    .mb-portal__title {
+        font-family: 'Fraunces', serif;
+        font-weight: 500;
+        font-size: clamp(34px, 3.4vw, 48px);
+        letter-spacing: -.02em;
+        line-height: 1.05;
+        margin: 0;
+        color: #1B1A17;
+    }
+    .mb-portal__subtitle {
+        font-family: 'Fraunces', serif;
+        font-size: 17px;
+        color: #4A463E;
+        margin: 0;
+        max-width: 620px;
+        line-height: 1.55;
+    }
+
+    /* ===== Role grid ===== */
+    .mb-portal__grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 18px;
+    }
+    .mb-rolecard {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        padding: 28px 30px 26px;
+        background: #FBF9F2;
+        border: 1px solid rgba(27,26,23,.14);
+        border-radius: 6px;
+        text-decoration: none;
+        color: inherit;
+        overflow: hidden;
+        transition: transform .35s cubic-bezier(.2,.7,.2,1),
+                    box-shadow .35s cubic-bezier(.2,.7,.2,1),
+                    border-color .35s ease;
+        min-height: 230px;
+    }
+    .mb-rolecard::before {
+        content: "";
+        position: absolute;
+        top: 0; left: 0;
+        height: 2px;
+        width: 0;
+        background: var(--rc-accent);
+        transition: width .5s cubic-bezier(.2,.7,.2,1);
+    }
+    .mb-rolecard[data-accent="sapphire"] { --rc-accent: #1E3A8A; }
+    .mb-rolecard[data-accent="emerald"]  { --rc-accent: #14613C; }
+    .mb-rolecard[data-accent="gold"]     { --rc-accent: #A07A1F; }
+    .mb-rolecard[data-accent="burgundy"] { --rc-accent: #7A1E2C; }
+
+    .mb-rolecard:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 18px 36px -22px rgba(27,26,23,.20);
+        border-color: rgba(27,26,23,.22);
+    }
+    .mb-rolecard:hover::before { width: 100%; }
+
+    .mb-rolecard__top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+    .mb-rolecard__num {
+        font-family: 'Fraunces', serif;
+        font-style: italic;
+        font-weight: 400;
+        font-size: 14px;
+        color: var(--rc-accent);
+    }
+    .mb-rolecard__tag {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 10px;
+        letter-spacing: .22em;
+        text-transform: uppercase;
+        color: #6B665C;
+        border: 1px solid rgba(27,26,23,.18);
+        padding: 4px 10px;
+        border-radius: 3px;
+    }
+    .mb-rolecard__title {
+        font-family: 'Fraunces', serif;
+        font-weight: 500;
+        font-size: 30px;
+        letter-spacing: -.02em;
+        line-height: 1;
+        margin: 6px 0 0;
+        color: #1B1A17;
+    }
+    .mb-rolecard__desc {
+        font-size: 14px;
+        line-height: 1.55;
+        color: #4A463E;
+        margin: 0;
+        flex: 1;
+    }
+    .mb-rolecard__rule {
+        display: block;
+        width: 100%;
+        height: 1px;
+        background: rgba(27,26,23,.10);
+    }
+    .mb-rolecard__cta {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 11px;
+        letter-spacing: .18em;
+        text-transform: lowercase;
+        color: var(--rc-accent);
+        margin-top: 2px;
+    }
+
+    .mb-portal__caption {
+        font-family: 'Fraunces', serif;
+        font-size: 16px;
+        color: #6B665C;
+        margin: 4px 0 0;
+        text-align: center;
+    }
+
+    .mb-portal__foot {
+        margin-top: auto;
+        padding-top: 24px;
+        border-top: 1px solid rgba(27,26,23,.10);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 20px;
+    }
+
+    /* Responsive */
+    @media (max-width: 1024px) {
+        .mb-portal { grid-template-columns: 1fr; }
+        .mb-portal__brand { padding: 40px 36px; border-right: none; border-bottom: 1px solid rgba(27,26,23,.10); }
+        .mb-portal__brand::after { display: none; }
+        .mb-portal__panel { padding: 40px 36px; }
+    }
+    @media (max-width: 640px) {
+        .mb-portal__grid { grid-template-columns: 1fr; }
+        .mb-portal__brand, .mb-portal__panel { padding: 32px 22px; }
+        .mb-portal__foot { flex-direction: column; align-items: flex-start; }
+    }
+</style>
+{% endblock %}

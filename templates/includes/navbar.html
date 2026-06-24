@@ -1,0 +1,91 @@
+<nav class="topbar topbar--maison">
+    <div class="topbar__inner">
+        <button class="topbar__toggle d-lg-none" id="mobileSidebarToggle" aria-label="Ouvrir le menu">
+            <i class="bi bi-list"></i>
+        </button>
+
+        <div class="topbar__lede d-none d-md-flex">
+            <span class="section-label topbar__agency">{{ AGENCY_NAME|default:"Maison Bancaire" }}</span>
+            <span class="topbar__divider" aria-hidden="true"></span>
+            <span class="topbar__locale">Espace privé</span>
+        </div>
+
+        <div class="topbar__actions ms-auto">
+            <button class="topbar__icon" type="button" aria-label="Rechercher">
+                <i class="bi bi-search"></i>
+            </button>
+
+            <div class="dropdown">
+                <button class="topbar__icon topbar__icon--bell" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Notifications">
+                    <i class="bi bi-bell"></i>
+                    {% if unread_notifications > 0 %}
+                    <span class="topbar__bell-dot" aria-hidden="true"></span>
+                    <span class="visually-hidden">{{ unread_notifications }} non lues</span>
+                    {% endif %}
+                </button>
+                <div class="dropdown-menu dropdown-menu-end notif-menu">
+                    <div class="notif-menu__header">
+                        <span class="section-label">Notifications</span>
+                        {% if unread_notifications > 0 %}
+                        <span class="tag tag--caution">{{ unread_notifications }} non lues</span>
+                        {% endif %}
+                    </div>
+                    <div class="rule"></div>
+                    <div class="notif-menu__list">
+                        {% for notification in recent_notifications %}
+                            <a class="notif-item {% if not notification.is_read %}notif-item--unread{% endif %}"
+                               href="{% url 'core:notification_read' notification.pk %}?next={% url 'core:notification_list' %}">
+                                <span class="notif-item__icon">
+                                    <i class="bi {% if notification.is_read %}bi-bell{% else %}bi-bell-fill{% endif %}"></i>
+                                </span>
+                                <span class="notif-item__body">
+                                    <span class="notif-item__msg">{{ notification.message|truncatechars:90 }}</span>
+                                    <span class="notif-item__time">il y a {{ notification.created_at|timesince }}</span>
+                                </span>
+                            </a>
+                        {% empty %}
+                            <div class="notif-menu__empty">
+                                <i class="bi bi-bell-slash"></i>
+                                <span>Aucune notification</span>
+                            </div>
+                        {% endfor %}
+                    </div>
+                    <div class="rule"></div>
+                    <div class="notif-menu__footer">
+                        {% if unread_notifications > 0 %}
+                        <form method="post" action="{% url 'core:notification_mark_all_read' %}" class="m-0">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn--ghost btn--sm"><i class="bi bi-check2-all"></i> Tout lire</button>
+                        </form>
+                        {% endif %}
+                        <a href="{% url 'core:notification_list' %}" class="btn btn--outline btn--sm"><i class="bi bi-arrow-right-short"></i> Voir tout</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="dropdown">
+                <button class="topbar__profile" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                    {% if user.profile_picture %}
+                    <img src="{{ user.profile_picture.url }}" alt="" class="topbar__profile-avatar">
+                    {% else %}
+                    <span class="topbar__profile-monogram">{{ user.first_name|first|upper }}{{ user.last_name|first|upper }}</span>
+                    {% endif %}
+                    <span class="topbar__profile-meta d-none d-md-flex">
+                        <span class="topbar__profile-name">{{ user.get_full_name|default:user.username }}</span>
+                        <span class="topbar__profile-role section-label">{{ user.get_role_display }}</span>
+                    </span>
+                    <i class="bi bi-chevron-down topbar__profile-chev"></i>
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end profile-menu">
+                    <li class="profile-menu__header section-label">Compte</li>
+                    <li><a class="dropdown-item" href="{% url 'accounts:profile' %}"><i class="bi bi-person"></i> Profil</a></li>
+                    <li><a class="dropdown-item" href="{% url 'accounts:profile_edit' %}"><i class="bi bi-pencil"></i> Modifier le profil</a></li>
+                    <li><a class="dropdown-item" href="{% url 'accounts:password_change' %}"><i class="bi bi-lock"></i> Changer le mot de passe</a></li>
+                    <li><div class="rule"></div></li>
+                    <li><a class="dropdown-item dropdown-item--exit" href="{% url 'accounts:logout' %}"><i class="bi bi-box-arrow-left"></i> Déconnexion</a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    <div class="rule rule--topbar"></div>
+</nav>
