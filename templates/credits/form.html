@@ -1,0 +1,169 @@
+{% extends 'base.html' %}
+{% block title %}Nouvelle demande de crédit - {{ APP_NAME }}{% endblock %}
+
+{% block extra_css %}
+<style>
+.credits-form{padding:2.25rem 2.5rem 3rem;max-width:1100px;margin:0 auto;font-family:'Onest',sans-serif}
+.credits-form__head{padding-bottom:1.75rem;border-bottom:1px solid rgba(20,24,31,.12);margin-bottom:0}
+.credits-form__eyebrow{font-family:'JetBrains Mono',monospace;font-size:.68rem;letter-spacing:.22em;text-transform:uppercase;color:#7A6F5E;margin-bottom:.5rem}
+.credits-form__title{font-family:'Fraunces',serif;font-weight:500;font-size:2.5rem;line-height:1.05;letter-spacing:-.02em;color:#14181F;margin:0;font-variation-settings:'opsz' 96}
+.credits-form__title em{font-style:italic;font-weight:400;color:#7A6F5E}
+.credits-form__sub{font-family:'Fraunces',serif;font-style:italic;font-weight:400;color:#7A6F5E;font-size:1.05rem;margin:.55rem 0 0}
+.surface{background:#FFFDF7;border:1px solid rgba(20,24,31,.1);border-radius:6px;padding:0;overflow:hidden}
+.form-alert{background:#F0DBD3;color:#7A3320;border-left:3px solid #7A3320;padding:.85rem 1.1rem;margin:1.5rem 2rem 0;font-size:.88rem;font-family:'Onest',sans-serif;border-radius:0 4px 4px 0}
+.form-section{padding:2rem 2.5rem;border-bottom:1px solid rgba(20,24,31,.1)}
+.form-section:last-of-type{border-bottom:none}
+.section-label{font-family:'JetBrains Mono',monospace;font-size:.7rem;letter-spacing:.22em;text-transform:uppercase;color:#7A6F5E;font-weight:500;margin-bottom:.35rem;display:block}
+.form-section__num{font-family:'Fraunces',serif;font-style:italic;font-size:.85rem;color:#A89880;margin-left:.5rem;font-weight:400;letter-spacing:0}
+.form-section__hint{font-family:'Fraunces',serif;font-style:italic;color:#7A6F5E;font-size:.95rem;margin:0 0 1.5rem;font-weight:400}
+.form-grid{display:grid;grid-template-columns:repeat(12,1fr);gap:1.35rem 1.5rem}
+.col-12{grid-column:span 12}.col-6{grid-column:span 6}.col-4{grid-column:span 4}.col-3{grid-column:span 3}
+@media(max-width:760px){.col-6,.col-4,.col-3{grid-column:span 12}}
+.field-label{display:block;font-family:'JetBrains Mono',monospace;font-size:.65rem;letter-spacing:.16em;text-transform:uppercase;color:#14181F;font-weight:500;margin-bottom:.5rem}
+.field-label .req{color:#A03520;margin-left:.2rem}
+.field-hint{font-family:'Fraunces',serif;font-style:italic;font-size:.82rem;color:#A89880;margin-top:.35rem}
+.credits-form input[type=text],.credits-form input[type=number],.credits-form input[type=date],.credits-form select,.credits-form textarea{
+    width:100%;font-family:'Onest',sans-serif;font-size:.95rem;color:#14181F;padding:.7rem .85rem;border:1px solid rgba(20,24,31,.18);background:#FFFDF7;border-radius:4px;transition:border-color .15s ease,background .15s ease}
+.credits-form input:focus,.credits-form select:focus,.credits-form textarea:focus{outline:none;border-color:#14181F;background:#fff}
+.credits-form textarea{min-height:90px;resize:vertical;font-family:'Onest',sans-serif}
+.checkbox-row{display:flex;align-items:center;gap:.6rem;padding-top:1.65rem}
+.checkbox-row input[type=checkbox]{width:1.05rem;height:1.05rem;accent-color:#14181F;cursor:pointer}
+.checkbox-row label{font-family:'Onest',sans-serif;font-size:.92rem;color:#14181F;cursor:pointer;margin:0}
+.errorlist{list-style:none;padding:0;margin:.4rem 0 0;font-family:'Onest',sans-serif;font-size:.78rem;color:#A03520}
+.form-footer{padding:1.75rem 2.5rem;display:flex;align-items:center;gap:1rem;background:#FAF6EC;border-top:1px solid rgba(20,24,31,.1)}
+.btn{font-family:'JetBrains Mono',monospace;font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;padding:.9rem 1.5rem;border-radius:4px;border:1px solid transparent;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:.5rem;transition:all .2s ease;font-weight:500}
+.btn--primary{background:#14181F;color:#F7F4ED;border-color:#14181F}
+.btn--primary:hover{background:#2A2F3A;border-color:#2A2F3A}
+.btn--ghost{background:transparent;color:#7A6F5E;border-color:transparent}
+.btn--ghost:hover{color:#14181F}
+.btn--outline{background:transparent;color:#14181F;border-color:#14181F}
+.btn--outline:hover{background:#14181F;color:#F7F4ED}
+.helper-foot{margin-left:auto;font-family:'Fraunces',serif;font-style:italic;color:#7A6F5E;font-size:.85rem}
+@media(max-width:760px){.credits-form{padding:1.5rem 1rem}.credits-form__title{font-size:1.9rem}.form-section,.form-footer{padding:1.5rem 1.25rem}}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="credits-form">
+    <header class="credits-form__head">
+        <div class="credits-form__eyebrow">Service crédit · Nouveau dossier</div>
+        <h1 class="credits-form__title">Nouvelle demande<em> de crédit</em></h1>
+        <p class="credits-form__sub">Renseignez le dossier avec soin — l'exactitude des informations conditionne l'analyse.</p>
+    </header>
+
+    <form method="post" class="surface" style="margin-top:1.75rem">
+        {% csrf_token %}
+        {% if form.non_field_errors %}
+        <div class="form-alert">{{ form.non_field_errors }}</div>
+        {% endif %}
+
+        {% if customers %}
+        <section class="form-section">
+            <span class="section-label">Client <span class="form-section__num">01</span></span>
+            <p class="form-section__hint">Bénéficiaire de la demande de financement.</p>
+            <div class="form-grid">
+                <div class="col-12">
+                    <label class="field-label" for="customer_id">Client titulaire <span class="req">*</span></label>
+                    <select name="customer_id" id="customer_id" required>
+                        <option value="">— Sélectionner un client —</option>
+                        {% for c in customers %}
+                        <option value="{{ c.pk }}">{{ c.full_name }} ({{ c.cin }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+        </section>
+        {% endif %}
+
+        <section class="form-section">
+            <span class="section-label">Produit & Montant <span class="form-section__num">{% if customers %}02{% else %}01{% endif %}</span></span>
+            <p class="form-section__hint">Produit de financement, montant sollicité et durée d'amortissement.</p>
+            <div class="form-grid">
+                <div class="col-6">
+                    <label class="field-label">Produit de crédit</label>
+                    {{ form.product }}
+                    {{ form.product.errors }}
+                </div>
+                <div class="col-3">
+                    <label class="field-label">Montant (MAD)</label>
+                    {{ form.amount_requested }}
+                    {{ form.amount_requested.errors }}
+                </div>
+                <div class="col-3">
+                    <label class="field-label">Durée (mois)</label>
+                    {{ form.duration_months }}
+                    {{ form.duration_months.errors }}
+                </div>
+            </div>
+        </section>
+
+        <section class="form-section">
+            <span class="section-label">Objet <span class="form-section__num">{% if customers %}03{% else %}02{% endif %}</span></span>
+            <p class="form-section__hint">Précisez la finalité du financement demandé.</p>
+            <div class="form-grid">
+                <div class="col-12">
+                    <label class="field-label">Objet du crédit</label>
+                    {{ form.purpose }}
+                    {{ form.purpose.errors }}
+                </div>
+            </div>
+        </section>
+
+        <section class="form-section">
+            <span class="section-label">Situation financière <span class="form-section__num">{% if customers %}04{% else %}03{% endif %}</span></span>
+            <p class="form-section__hint">Capacité de remboursement et engagements existants.</p>
+            <div class="form-grid">
+                <div class="col-4">
+                    <label class="field-label">Revenu mensuel (MAD)</label>
+                    {{ form.monthly_income }}
+                    {{ form.monthly_income.errors }}
+                </div>
+                <div class="col-4">
+                    <label class="field-label">Charges mensuelles (MAD)</label>
+                    {{ form.monthly_charges }}
+                    {{ form.monthly_charges.errors }}
+                </div>
+                <div class="col-4">
+                    <label class="field-label">Statut professionnel</label>
+                    {{ form.employment_type }}
+                    {{ form.employment_type.errors }}
+                </div>
+                <div class="col-4">
+                    <label class="field-label">Ancienneté (années)</label>
+                    {{ form.employment_years }}
+                    {{ form.employment_years.errors }}
+                </div>
+                <div class="col-4">
+                    <div class="checkbox-row">
+                        {{ form.has_other_credits }}
+                        <label for="{{ form.has_other_credits.id_for_label }}">Autres crédits en cours</label>
+                    </div>
+                </div>
+                <div class="col-4">
+                    <label class="field-label">Charge autres crédits (MAD/mois)</label>
+                    {{ form.other_credits_amount }}
+                    {{ form.other_credits_amount.errors }}
+                </div>
+            </div>
+        </section>
+
+        <section class="form-section">
+            <span class="section-label">Notes <span class="form-section__num">{% if customers %}05{% else %}04{% endif %}</span></span>
+            <p class="form-section__hint">Informations complémentaires utiles à l'analyse.</p>
+            <div class="form-grid">
+                <div class="col-12">
+                    <label class="field-label">Notes complémentaires</label>
+                    {{ form.customer_notes }}
+                    {{ form.customer_notes.errors }}
+                </div>
+            </div>
+        </section>
+
+        <div class="form-footer">
+            <button type="submit" class="btn btn--primary">Soumettre la demande &rarr;</button>
+            <a href="{% url 'credits:list' %}" class="btn btn--ghost">Annuler</a>
+            <span class="helper-foot">Vos données sont chiffrées et traitées en confidentialité.</span>
+        </div>
+    </form>
+</div>
+{% endblock %}

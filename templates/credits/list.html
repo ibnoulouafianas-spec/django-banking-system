@@ -1,0 +1,125 @@
+{% extends 'base.html' %}
+{% block title %}Demandes de crédit - {{ APP_NAME }}{% endblock %}
+
+{% block extra_css %}
+<style>
+.credits-list{padding:2.25rem 2.5rem 3rem;max-width:1400px;margin:0 auto;font-family:'Onest',sans-serif}
+.credits-list__head{display:flex;justify-content:space-between;align-items:flex-end;gap:2rem;padding-bottom:1.5rem;border-bottom:1px solid rgba(20,24,31,.12);margin-bottom:1.75rem}
+.credits-list__eyebrow{font-family:'JetBrains Mono',monospace;font-size:.68rem;letter-spacing:.22em;text-transform:uppercase;color:#7A6F5E;margin-bottom:.5rem}
+.credits-list__title{font-family:'Fraunces',serif;font-weight:500;font-size:2.5rem;line-height:1.05;letter-spacing:-.02em;color:#14181F;margin:0;font-variation-settings:'opsz' 96}
+.credits-list__title em{font-style:italic;font-weight:400;color:#7A6F5E}
+.credits-list__count{display:inline-flex;align-items:center;gap:.5rem;font-family:'JetBrains Mono',monospace;font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:#14181F;background:#EFEBE0;padding:.35rem .7rem;border-radius:6px;margin-left:.85rem;vertical-align:middle}
+.credits-list__sub{font-family:'Fraunces',serif;font-style:italic;font-weight:400;color:#7A6F5E;font-size:1rem;margin:.4rem 0 0;letter-spacing:.01em}
+.credits-list__action{font-family:'JetBrains Mono',monospace;font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;color:#14181F;text-decoration:none;padding:.85rem 1.4rem;border:1px solid #14181F;border-radius:6px;background:transparent;transition:all .2s ease;white-space:nowrap}
+.credits-list__action:hover{background:#14181F;color:#F7F4ED}
+.credits-list__filters{display:flex;flex-wrap:wrap;align-items:center;gap:0;padding:.25rem 0 1.5rem;border-bottom:1px solid rgba(20,24,31,.12);margin-bottom:1.75rem}
+.credits-list__filter{font-family:'JetBrains Mono',monospace;font-size:.7rem;letter-spacing:.16em;text-transform:uppercase;color:#7A6F5E;text-decoration:none;padding:.7rem 1.2rem;border-right:1px solid rgba(20,24,31,.1);transition:color .15s ease;position:relative}
+.credits-list__filter:first-child{padding-left:0}
+.credits-list__filter:last-child{border-right:none}
+.credits-list__filter:hover{color:#14181F}
+.credits-list__filter.is-active{color:#14181F;font-weight:500}
+.credits-list__filter.is-active::after{content:"";position:absolute;left:0;right:0;bottom:-1.5rem;height:1px;background:#14181F}
+.credits-list__filter:first-child.is-active::after{left:0}
+.surface{background:#FFFDF7;border:1px solid rgba(20,24,31,.1);border-radius:6px;padding:0;overflow:hidden}
+.data-table{width:100%;border-collapse:collapse;font-family:'Onest',sans-serif}
+.data-table thead th{font-family:'JetBrains Mono',monospace;font-size:.68rem;letter-spacing:.18em;text-transform:uppercase;color:#7A6F5E;font-weight:500;padding:1rem 1.25rem;text-align:left;border-bottom:1px solid rgba(20,24,31,.12);background:#FAF6EC}
+.data-table thead th.num{text-align:right}
+.data-table tbody td{padding:1.1rem 1.25rem;border-bottom:1px solid rgba(20,24,31,.06);font-size:.92rem;color:#14181F;vertical-align:middle}
+.data-table tbody tr:last-child td{border-bottom:none}
+.data-table tbody tr{transition:background .15s ease}
+.data-table tbody tr:hover{background:#FAF6EC}
+.mono{font-family:'JetBrains Mono',monospace;font-size:.82rem;letter-spacing:.04em;color:#14181F}
+.figure{font-family:'Fraunces',serif;font-weight:500;font-variant-numeric:tabular-nums;letter-spacing:-.01em;color:#14181F}
+.figure--currency{font-size:1.05rem}
+.figure--currency .unit{font-family:'JetBrains Mono',monospace;font-size:.65rem;letter-spacing:.16em;color:#7A6F5E;margin-left:.35rem;font-weight:400;text-transform:uppercase}
+.num{text-align:right;white-space:nowrap}
+.tag{display:inline-flex;align-items:center;gap:.35rem;font-family:'JetBrains Mono',monospace;font-size:.65rem;letter-spacing:.14em;text-transform:uppercase;padding:.3rem .6rem;border-radius:4px;font-weight:500;white-space:nowrap}
+.tag--positive{background:#E4EDDB;color:#3D5028}
+.tag--negative{background:#F0DBD3;color:#7A3320}
+.tag--caution{background:#F4E6C7;color:#7A5520}
+.tag--neutral{background:#EFEBE0;color:#5A5040}
+.tag--info{background:#DDE4EC;color:#2C4263}
+.tag .dot{width:5px;height:5px;border-radius:50%;background:currentColor;opacity:.65}
+.row-view{font-family:'JetBrains Mono',monospace;font-size:.68rem;letter-spacing:.18em;text-transform:uppercase;color:#14181F;text-decoration:none;transition:opacity .15s ease}
+.row-view:hover{opacity:.55}
+.row-view .arrow{display:inline-block;margin-left:.3rem;transition:transform .15s ease}
+.row-view:hover .arrow{transform:translateX(3px)}
+.row-date{font-family:'JetBrains Mono',monospace;font-size:.78rem;color:#7A6F5E;letter-spacing:.04em}
+.empty-state{padding:5rem 2rem;text-align:center}
+.empty-state__mark{font-family:'Fraunces',serif;font-style:italic;font-weight:400;font-size:2rem;color:#C5B89E;margin-bottom:.5rem}
+.empty-state__title{font-family:'Fraunces',serif;font-size:1.25rem;color:#14181F;margin:0 0 .5rem;font-weight:500}
+.empty-state__hint{font-family:'Onest',sans-serif;font-size:.88rem;color:#7A6F5E;max-width:24rem;margin:0 auto}
+.pagination-wrap{margin-top:1.5rem;display:flex;justify-content:center}
+@media(max-width:900px){.credits-list{padding:1.5rem 1rem}.credits-list__head{flex-direction:column;align-items:flex-start}.credits-list__title{font-size:1.9rem}.credits-list__filters{overflow-x:auto;flex-wrap:nowrap;white-space:nowrap}}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="credits-list">
+    <header class="credits-list__head">
+        <div>
+            <div class="credits-list__eyebrow">Service crédit · Maison Bancaire</div>
+            <h1 class="credits-list__title">
+                {% if user.role == 'customer' %}Mes demandes<em> de crédit</em>{% else %}Demandes <em>de crédit</em>{% endif %}
+                <span class="credits-list__count">{{ applications|length }} dossier{{ applications|length|pluralize }}</span>
+            </h1>
+            <p class="credits-list__sub">{% if user.role == 'customer' %}Suivi de vos demandes en cours et de leur statut.{% else %}Dossiers à analyser, évaluer et décider.{% endif %}</p>
+        </div>
+        <a href="{% url 'credits:apply' %}" class="credits-list__action">+ Demander un crédit</a>
+    </header>
+
+    <nav class="credits-list__filters" aria-label="Filtrer par statut">
+        <a href="{% url 'credits:list' %}" class="credits-list__filter {% if not status %}is-active{% endif %}">Toutes</a>
+        <a href="?status=submitted" class="credits-list__filter {% if status == 'submitted' %}is-active{% endif %}">Soumises</a>
+        <a href="?status=under_review" class="credits-list__filter {% if status == 'under_review' %}is-active{% endif %}">En analyse</a>
+        <a href="?status=analyzed" class="credits-list__filter {% if status == 'analyzed' %}is-active{% endif %}">Analysées</a>
+        <a href="?status=approved" class="credits-list__filter {% if status == 'approved' %}is-active{% endif %}">Approuvées</a>
+        <a href="?status=rejected" class="credits-list__filter {% if status == 'rejected' %}is-active{% endif %}">Rejetées</a>
+    </nav>
+
+    <section class="surface">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Référence</th>
+                    <th>Client</th>
+                    <th>Produit</th>
+                    <th class="num">Montant</th>
+                    <th class="num">Durée</th>
+                    <th>Statut</th>
+                    <th>Date</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for app in applications %}
+                <tr>
+                    <td><span class="mono">{{ app.reference }}</span></td>
+                    <td>{{ app.customer.full_name }}</td>
+                    <td>{{ app.product.name }}</td>
+                    <td class="num"><span class="figure figure--currency">{{ app.amount_requested|floatformat:2 }}<span class="unit">MAD</span></span></td>
+                    <td class="num"><span class="mono">{{ app.duration_months }} mo</span></td>
+                    <td>
+                        <span class="tag {% if app.status == 'approved' or app.status == 'disbursed' %}tag--positive{% elif app.status == 'rejected' %}tag--negative{% elif app.status == 'analyzed' %}tag--info{% else %}tag--caution{% endif %}"><span class="dot"></span>{{ app.get_status_display }}</span>
+                    </td>
+                    <td><span class="row-date">{{ app.submitted_at|date:"d M Y" }}</span></td>
+                    <td class="num"><a href="{% url 'credits:detail' app.pk %}" class="row-view">Voir <span class="arrow">&rarr;</span></a></td>
+                </tr>
+            {% empty %}
+                <tr>
+                    <td colspan="8">
+                        <div class="empty-state">
+                            <div class="empty-state__mark">&mdash;</div>
+                            <h3 class="empty-state__title">Aucune demande pour ce filtre</h3>
+                            <p class="empty-state__hint">Les demandes apparaîtront ici dès qu'un dossier sera soumis.</p>
+                        </div>
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </section>
+
+    {% block pagination %}{% endblock %}
+</div>
+{% endblock %}

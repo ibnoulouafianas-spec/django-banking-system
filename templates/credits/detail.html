@@ -1,0 +1,241 @@
+{% extends 'base.html' %}
+{% block title %}Crédit {{ application.reference }} - {{ APP_NAME }}{% endblock %}
+
+{% block extra_css %}
+<style>
+.credit-detail{padding:2.25rem 2.5rem 3rem;max-width:1500px;margin:0 auto;font-family:'Onest',sans-serif}
+.credit-detail__head{padding-bottom:1.5rem;border-bottom:1px solid rgba(20,24,31,.12);margin-bottom:1.75rem;display:flex;justify-content:space-between;align-items:flex-end;gap:2rem;flex-wrap:wrap}
+.credit-detail__back{font-family:'JetBrains Mono',monospace;font-size:.7rem;letter-spacing:.18em;text-transform:uppercase;color:#7A6F5E;text-decoration:none;transition:color .15s ease}
+.credit-detail__back:hover{color:#14181F}
+.credit-detail__ref{font-family:'JetBrains Mono',monospace;font-size:.78rem;letter-spacing:.24em;text-transform:uppercase;color:#7A6F5E;margin-bottom:.55rem}
+.credit-detail__title{font-family:'Fraunces',serif;font-weight:500;font-size:2.4rem;line-height:1.05;letter-spacing:-.02em;color:#14181F;margin:0;font-variation-settings:'opsz' 96}
+.credit-detail__title em{font-style:italic;font-weight:400;color:#7A6F5E}
+.credit-detail__sub{font-family:'Fraunces',serif;font-style:italic;font-weight:400;color:#7A6F5E;font-size:1.05rem;margin:.45rem 0 0}
+.status-mega{display:inline-flex;align-items:center;gap:.6rem;font-family:'JetBrains Mono',monospace;font-size:.78rem;letter-spacing:.2em;text-transform:uppercase;padding:.6rem 1rem;border-radius:6px;font-weight:500;margin-top:1rem;border:1px solid currentColor}
+.status-mega--positive{background:#E4EDDB;color:#3D5028;border-color:#3D5028}
+.status-mega--negative{background:#F0DBD3;color:#7A3320;border-color:#7A3320}
+.status-mega--info{background:#DDE4EC;color:#2C4263;border-color:#2C4263}
+.status-mega--caution{background:#F4E6C7;color:#7A5520;border-color:#7A5520}
+.status-mega .dot{width:7px;height:7px;border-radius:50%;background:currentColor}
+
+.detail-grid{display:grid;grid-template-columns:1fr 380px;gap:2rem;align-items:start}
+@media(max-width:1100px){.detail-grid{grid-template-columns:1fr}}
+
+.surface{background:#FFFDF7;border:1px solid rgba(20,24,31,.1);border-radius:6px;padding:1.75rem 2rem;margin-bottom:1.5rem}
+.surface--elevated{background:#FAF6EC;border:1px solid rgba(20,24,31,.18);box-shadow:0 1px 0 rgba(20,24,31,.04)}
+.surface__head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:1.5rem;padding-bottom:.85rem;border-bottom:1px solid rgba(20,24,31,.08)}
+.section-label{font-family:'JetBrains Mono',monospace;font-size:.7rem;letter-spacing:.22em;text-transform:uppercase;color:#7A6F5E;font-weight:500;display:block}
+.surface__note{font-family:'Fraunces',serif;font-style:italic;font-size:.85rem;color:#A89880}
+
+.dl-row{display:grid;grid-template-columns:38% 62%;gap:.7rem 1rem;margin:0}
+.dl-row dt{font-family:'Onest',sans-serif;font-size:.82rem;color:#7A6F5E;padding:.5rem 0;border-bottom:1px dashed rgba(20,24,31,.08);font-weight:400}
+.dl-row dd{font-family:'Onest',sans-serif;font-size:.92rem;color:#14181F;padding:.5rem 0;border-bottom:1px dashed rgba(20,24,31,.08);margin:0;text-align:right}
+.dl-row dt:last-of-type,.dl-row dd:last-of-type{border-bottom:none}
+.figure{font-family:'Fraunces',serif;font-weight:500;font-variant-numeric:tabular-nums;letter-spacing:-.01em;color:#14181F;font-size:1.05rem}
+.figure .unit{font-family:'JetBrains Mono',monospace;font-size:.65rem;letter-spacing:.14em;color:#7A6F5E;margin-left:.3rem;font-weight:400;text-transform:uppercase}
+
+.tag{display:inline-flex;align-items:center;gap:.35rem;font-family:'JetBrains Mono',monospace;font-size:.65rem;letter-spacing:.14em;text-transform:uppercase;padding:.3rem .6rem;border-radius:4px;font-weight:500}
+.tag--positive{background:#E4EDDB;color:#3D5028}.tag--negative{background:#F0DBD3;color:#7A3320}
+.tag--caution{background:#F4E6C7;color:#7A5520}.tag--neutral{background:#EFEBE0;color:#5A5040}.tag--info{background:#DDE4EC;color:#2C4263}
+.tag .dot{width:5px;height:5px;border-radius:50%;background:currentColor;opacity:.7}
+
+/* Analysis showcase */
+.analysis-grid{display:grid;grid-template-columns:1.2fr 1fr;gap:1.5rem;margin-bottom:1.5rem}
+@media(max-width:760px){.analysis-grid{grid-template-columns:1fr}}
+.score-mega{background:#FAF6EC;border:1px solid rgba(20,24,31,.12);border-radius:6px;padding:1.5rem 1.75rem}
+.score-mega__label{font-family:'JetBrains Mono',monospace;font-size:.65rem;letter-spacing:.2em;text-transform:uppercase;color:#7A6F5E;margin-bottom:.5rem}
+.score-mega__value{font-family:'Fraunces',serif;font-weight:500;font-size:4.5rem;line-height:.95;color:#14181F;letter-spacing:-.04em;font-variation-settings:'opsz' 144;display:flex;align-items:baseline;gap:.4rem}
+.score-mega__value small{font-family:'Fraunces',serif;font-style:italic;font-size:1.4rem;font-weight:400;color:#A89880}
+.score-mega__hint{font-family:'Fraunces',serif;font-style:italic;color:#7A6F5E;font-size:.88rem;margin-top:.5rem}
+.metric{background:#FAF6EC;border:1px solid rgba(20,24,31,.1);border-radius:6px;padding:1.1rem 1.25rem}
+.metric__label{font-family:'JetBrains Mono',monospace;font-size:.6rem;letter-spacing:.18em;text-transform:uppercase;color:#7A6F5E;margin-bottom:.4rem}
+.metric__value{font-family:'Fraunces',serif;font-weight:500;font-size:1.7rem;line-height:1;color:#14181F;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.metric__value small{font-size:.85rem;font-weight:400;font-style:italic;color:#7A6F5E;margin-left:.2rem}
+
+.dti-bar{margin-top:1rem}
+.dti-bar__rail{height:6px;background:#EFEBE0;border-radius:3px;overflow:hidden;position:relative}
+.dti-bar__fill{height:100%;background:linear-gradient(90deg,#3D5028,#7A5520);transition:width .4s ease}
+.dti-bar__meta{display:flex;justify-content:space-between;font-family:'JetBrains Mono',monospace;font-size:.65rem;letter-spacing:.14em;color:#7A6F5E;text-transform:uppercase;margin-top:.4rem}
+
+.analyst-note{font-family:'Fraunces',serif;font-style:italic;font-size:.95rem;color:#5A5040;line-height:1.55;padding:1rem 1.25rem;background:#F7F4ED;border-left:2px solid #A89880;margin-top:1rem;border-radius:0 4px 4px 0}
+
+/* Sidebar */
+.actions-col{position:sticky;top:1.5rem}
+.actions-card{background:#FFFDF7;border:1px solid rgba(20,24,31,.12);border-radius:6px;overflow:hidden}
+.actions-card__head{padding:1.25rem 1.5rem;border-bottom:1px solid rgba(20,24,31,.1);background:#FAF6EC}
+.actions-card__title{font-family:'Fraunces',serif;font-weight:500;font-size:1.15rem;color:#14181F;margin:0}
+.actions-card__sub{font-family:'Fraunces',serif;font-style:italic;color:#7A6F5E;font-size:.85rem;margin-top:.25rem}
+.actions-card__body{padding:1.25rem 1.5rem;display:flex;flex-direction:column;gap:.75rem}
+.action-btn{font-family:'JetBrains Mono',monospace;font-size:.7rem;letter-spacing:.18em;text-transform:uppercase;padding:.95rem 1rem;border-radius:4px;border:1px solid #14181F;background:#14181F;color:#F7F4ED;cursor:pointer;text-decoration:none;display:flex;align-items:center;justify-content:space-between;transition:all .2s ease;font-weight:500;width:100%;text-align:left}
+.action-btn:hover{background:#2A2F3A}
+.action-btn--ghost{background:transparent;color:#14181F;border-color:#14181F}
+.action-btn--ghost:hover{background:#14181F;color:#F7F4ED}
+.action-btn--accent{background:#7A5520;border-color:#7A5520;color:#F7F4ED}
+.action-btn--accent:hover{background:#5A3F18}
+.action-btn--positive{background:#3D5028;border-color:#3D5028;color:#F7F4ED}
+.action-btn--positive:hover{background:#2C3A1D}
+.action-btn .arrow{font-family:'Fraunces',serif;font-size:1.1rem;font-weight:400}
+.action-form{margin:0}
+.actions-empty{font-family:'Fraunces',serif;font-style:italic;color:#A89880;font-size:.9rem;text-align:center;padding:.5rem 0}
+
+.timeline-mini{padding:1rem 1.5rem 1.5rem;border-top:1px solid rgba(20,24,31,.08)}
+.timeline-mini__label{font-family:'JetBrains Mono',monospace;font-size:.6rem;letter-spacing:.18em;text-transform:uppercase;color:#7A6F5E;margin-bottom:.5rem}
+.timeline-mini__row{display:flex;justify-content:space-between;font-family:'Onest',sans-serif;font-size:.82rem;padding:.35rem 0;border-bottom:1px dashed rgba(20,24,31,.06)}
+.timeline-mini__row:last-child{border-bottom:none}
+.timeline-mini__row span:last-child{font-family:'JetBrains Mono',monospace;font-size:.75rem;color:#7A6F5E}
+
+@media(max-width:760px){.credit-detail{padding:1.5rem 1rem}.credit-detail__title{font-size:1.9rem}.dl-row{grid-template-columns:1fr;gap:.3rem 0}.dl-row dt{padding-bottom:0;border-bottom:none}.dl-row dd{text-align:left;padding-top:.2rem}}
+</style>
+{% endblock %}
+
+{% block content %}
+{% with st=application.status %}
+<div class="credit-detail">
+    <header class="credit-detail__head">
+        <div>
+            <div class="credit-detail__ref">{{ application.reference }} · Dossier crédit</div>
+            <h1 class="credit-detail__title">{{ application.customer.full_name }} <em>· {{ application.product.name }}</em></h1>
+            <p class="credit-detail__sub">{{ application.amount_requested|floatformat:2 }} MAD sur {{ application.duration_months }} mois — soumis le {{ application.submitted_at|date:"d M Y" }}</p>
+            <span class="status-mega {% if st == 'approved' or st == 'disbursed' %}status-mega--positive{% elif st == 'rejected' %}status-mega--negative{% elif st == 'analyzed' %}status-mega--info{% else %}status-mega--caution{% endif %}"><span class="dot"></span>{{ application.get_status_display }}</span>
+        </div>
+        <a href="{% url 'credits:list' %}" class="credit-detail__back">&larr; Retour aux dossiers</a>
+    </header>
+
+    <div class="detail-grid">
+        <main>
+            <section class="surface">
+                <div class="surface__head">
+                    <span class="section-label">Demande</span>
+                    <span class="surface__note">Conditions sollicitées</span>
+                </div>
+                <dl class="dl-row">
+                    <dt>Produit</dt><dd>{{ application.product.name }}</dd>
+                    <dt>Montant demandé</dt><dd><span class="figure">{{ application.amount_requested|floatformat:2 }}<span class="unit">MAD</span></span></dd>
+                    <dt>Durée</dt><dd>{{ application.duration_months }} mois</dd>
+                    <dt>Taux annuel</dt><dd><span class="figure">{{ application.product.base_interest_rate }}<span class="unit">%</span></span></dd>
+                    <dt>Objet</dt><dd>{{ application.purpose }}</dd>
+                    <dt>Revenu mensuel</dt><dd><span class="figure">{{ application.monthly_income|floatformat:2 }}<span class="unit">MAD</span></span></dd>
+                    <dt>Charges mensuelles</dt><dd><span class="figure">{{ application.monthly_charges|floatformat:2 }}<span class="unit">MAD</span></span></dd>
+                    <dt>Autres crédits</dt><dd><span class="figure">{{ application.other_credits_amount|floatformat:2 }}<span class="unit">MAD/mo</span></span></dd>
+                    <dt>Statut professionnel</dt><dd>{{ application.get_employment_type_display }} · {{ application.employment_years }} ans</dd>
+                    <dt>Statut dossier</dt><dd><span class="tag {% if st == 'approved' or st == 'disbursed' %}tag--positive{% elif st == 'rejected' %}tag--negative{% elif st == 'analyzed' %}tag--info{% else %}tag--caution{% endif %}"><span class="dot"></span>{{ application.get_status_display }}</span></dd>
+                </dl>
+            </section>
+
+            {% if application.analysis %}
+            <section class="surface">
+                <div class="surface__head">
+                    <span class="section-label">Analyse crédit</span>
+                    <span class="surface__note">Évaluation analyste</span>
+                </div>
+                <div class="analysis-grid">
+                    <div class="score-mega">
+                        <div class="score-mega__label">Score crédit</div>
+                        <div class="score-mega__value">{{ application.analysis.credit_score }}<small>/100</small></div>
+                        <div class="score-mega__hint">Indice de solvabilité</div>
+                        <div class="dti-bar">
+                            <div class="dti-bar__rail"><div class="dti-bar__fill" style="width:{{ application.analysis.credit_score }}%"></div></div>
+                            <div class="dti-bar__meta"><span>0</span><span>100</span></div>
+                        </div>
+                    </div>
+                    <div style="display:flex;flex-direction:column;gap:.85rem">
+                        <div class="metric">
+                            <div class="metric__label">Ratio endettement (DTI)</div>
+                            <div class="metric__value">{{ application.analysis.dti_ratio }}<small>%</small></div>
+                            <div class="dti-bar"><div class="dti-bar__rail"><div class="dti-bar__fill" style="width:{{ application.analysis.dti_ratio }}%;background:linear-gradient(90deg,#7A5520,#A03520)"></div></div></div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric__label">Mensualité estimée</div>
+                            <div class="metric__value">{{ application.analysis.monthly_payment|floatformat:2 }}<small> MAD</small></div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric__label">Niveau de risque</div>
+                            <div style="margin-top:.4rem"><span class="tag {% if application.analysis.risk_level == 'low' %}tag--positive{% elif application.analysis.risk_level == 'medium' %}tag--info{% elif application.analysis.risk_level == 'high' %}tag--caution{% else %}tag--negative{% endif %}"><span class="dot"></span>{{ application.analysis.get_risk_level_display }}</span></div>
+                        </div>
+                    </div>
+                </div>
+                {% if application.analysis.analyst_notes %}
+                <div class="analyst-note">&ldquo;{{ application.analysis.analyst_notes }}&rdquo;</div>
+                {% endif %}
+            </section>
+            {% endif %}
+
+            {% if application.risk_assessment %}
+            <section class="surface surface--elevated">
+                <div class="surface__head">
+                    <span class="section-label">Évaluation des risques · Chef d'agence</span>
+                    <span class="surface__note">Décision instruite</span>
+                </div>
+                <dl class="dl-row">
+                    <dt>Score de risque</dt><dd><span class="figure">{{ application.risk_assessment.risk_score }}<span class="unit">/100</span></span></dd>
+                    <dt>Exposition</dt><dd><span class="figure">{{ application.risk_assessment.exposure_amount|floatformat:2 }}<span class="unit">MAD</span></span></dd>
+                    <dt>Décision</dt><dd><strong style="font-family:'Fraunces',serif;font-size:1.05rem;font-weight:500">{{ application.risk_assessment.get_decision_display }}</strong></dd>
+                    {% if application.risk_assessment.mitigations %}
+                    <dt>Mesures de mitigation</dt><dd style="font-family:'Fraunces',serif;font-style:italic">{{ application.risk_assessment.mitigations }}</dd>
+                    {% endif %}
+                </dl>
+            </section>
+            {% endif %}
+        </main>
+
+        <aside class="actions-col">
+            {% if user.role != 'customer' %}
+            <div class="actions-card">
+                <div class="actions-card__head">
+                    <h2 class="actions-card__title">Actions</h2>
+                    <p class="actions-card__sub">Pilotez le dossier</p>
+                </div>
+                <div class="actions-card__body">
+                    {% if st == 'submitted' %}
+                    <form method="post" action="{% url 'credits:start_review' application.pk %}" class="action-form">
+                        {% csrf_token %}
+                        <button type="submit" class="action-btn action-btn--accent">Démarrer l'analyse <span class="arrow">&rarr;</span></button>
+                    </form>
+                    {% endif %}
+
+                    {% if st == 'submitted' or st == 'under_review' or st == 'analyzed' %}
+                    <a href="{% url 'credits:analyze' application.pk %}" class="action-btn">Analyser le crédit <span class="arrow">&rarr;</span></a>
+                    {% endif %}
+
+                    {% if user.is_chef_agence and st == 'analyzed' %}
+                    <a href="{% url 'credits:risk' application.pk %}" class="action-btn action-btn--accent">Évaluer les risques <span class="arrow">&rarr;</span></a>
+                    {% endif %}
+
+                    {% if st == 'approved' %}
+                    <form method="post" action="{% url 'credits:disburse' application.pk %}" class="action-form">
+                        {% csrf_token %}
+                        <button type="submit" class="action-btn action-btn--positive">Débloquer les fonds <span class="arrow">&rarr;</span></button>
+                    </form>
+                    {% endif %}
+
+                    {% if st == 'rejected' or st == 'disbursed' %}
+                    <div class="actions-empty">Aucune action en attente.</div>
+                    {% endif %}
+                </div>
+                <div class="timeline-mini">
+                    <div class="timeline-mini__label">Repères</div>
+                    <div class="timeline-mini__row"><span>Soumis</span><span>{{ application.submitted_at|date:"d M Y" }}</span></div>
+                    {% if application.analysis %}<div class="timeline-mini__row"><span>Analysé</span><span>{{ application.analysis.created_at|date:"d M Y"|default:"—" }}</span></div>{% endif %}
+                    {% if application.risk_assessment %}<div class="timeline-mini__row"><span>Évalué</span><span>{{ application.risk_assessment.created_at|date:"d M Y"|default:"—" }}</span></div>{% endif %}
+                </div>
+            </div>
+            {% else %}
+            <div class="actions-card">
+                <div class="actions-card__head">
+                    <h2 class="actions-card__title">Votre dossier</h2>
+                    <p class="actions-card__sub">Suivi de votre demande</p>
+                </div>
+                <div class="actions-card__body">
+                    <div class="actions-empty">Votre demande est en cours de traitement par nos analystes. Vous serez notifié à chaque étape.</div>
+                </div>
+                <div class="timeline-mini">
+                    <div class="timeline-mini__label">Repères</div>
+                    <div class="timeline-mini__row"><span>Soumis</span><span>{{ application.submitted_at|date:"d M Y" }}</span></div>
+                </div>
+            </div>
+            {% endif %}
+        </aside>
+    </div>
+</div>
+{% endwith %}
+{% endblock %}

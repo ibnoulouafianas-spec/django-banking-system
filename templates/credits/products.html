@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+{% block title %}Produits de crédit - {{ APP_NAME }}{% endblock %}
+
+{% block extra_css %}
+<style>
+.products{padding:2.25rem 2.5rem 3rem;max-width:1400px;margin:0 auto;font-family:'Onest',sans-serif}
+.products__head{padding-bottom:1.5rem;border-bottom:1px solid rgba(20,24,31,.12);margin-bottom:1.75rem}
+.products__eyebrow{font-family:'JetBrains Mono',monospace;font-size:.68rem;letter-spacing:.22em;text-transform:uppercase;color:#7A6F5E;margin-bottom:.5rem}
+.products__title{font-family:'Fraunces',serif;font-weight:500;font-size:2.5rem;line-height:1.05;letter-spacing:-.02em;color:#14181F;margin:0;font-variation-settings:'opsz' 96}
+.products__title em{font-style:italic;font-weight:400;color:#7A6F5E}
+.products__sub{font-family:'Fraunces',serif;font-style:italic;color:#7A6F5E;font-size:1.05rem;margin:.5rem 0 0}
+.products__count{display:inline-flex;align-items:center;font-family:'JetBrains Mono',monospace;font-size:.7rem;letter-spacing:.18em;text-transform:uppercase;color:#14181F;background:#EFEBE0;padding:.35rem .7rem;border-radius:6px;margin-left:.85rem;vertical-align:middle}
+
+.surface{background:#FFFDF7;border:1px solid rgba(20,24,31,.1);border-radius:6px;overflow:hidden}
+.data-table{width:100%;border-collapse:collapse;font-family:'Onest',sans-serif}
+.data-table thead th{font-family:'JetBrains Mono',monospace;font-size:.68rem;letter-spacing:.18em;text-transform:uppercase;color:#7A6F5E;font-weight:500;padding:1rem 1.25rem;text-align:left;border-bottom:1px solid rgba(20,24,31,.12);background:#FAF6EC}
+.data-table thead th.num{text-align:right}
+.data-table tbody td{padding:1.1rem 1.25rem;border-bottom:1px solid rgba(20,24,31,.06);font-size:.92rem;color:#14181F;vertical-align:middle}
+.data-table tbody tr:last-child td{border-bottom:none}
+.data-table tbody tr:hover{background:#FAF6EC}
+.num{text-align:right;white-space:nowrap}
+.mono{font-family:'JetBrains Mono',monospace;font-size:.82rem;color:#14181F;letter-spacing:.04em}
+.product-name{font-family:'Fraunces',serif;font-size:1.05rem;font-weight:500;color:#14181F;letter-spacing:-.005em}
+.figure{font-family:'Fraunces',serif;font-weight:500;font-variant-numeric:tabular-nums;letter-spacing:-.01em;color:#14181F;font-size:.98rem}
+.figure .unit{font-family:'JetBrains Mono',monospace;font-size:.62rem;letter-spacing:.14em;color:#7A6F5E;margin-left:.25rem;font-weight:400;text-transform:uppercase}
+.range-cell{display:flex;justify-content:flex-end;align-items:baseline;gap:.3rem;font-family:'Fraunces',serif}
+.range-cell .sep{font-family:'Fraunces',serif;font-style:italic;color:#A89880;margin:0 .15rem}
+.rate{font-family:'Fraunces',serif;font-size:1.15rem;font-weight:500;color:#14181F}
+.rate small{font-family:'JetBrains Mono',monospace;font-size:.6rem;color:#7A6F5E;margin-left:.15rem;letter-spacing:.12em}
+.tag{display:inline-flex;align-items:center;gap:.35rem;font-family:'JetBrains Mono',monospace;font-size:.65rem;letter-spacing:.14em;text-transform:uppercase;padding:.3rem .6rem;border-radius:4px;font-weight:500}
+.tag--positive{background:#E4EDDB;color:#3D5028}.tag--neutral{background:#EFEBE0;color:#5A5040}
+.tag .dot{width:5px;height:5px;border-radius:50%;background:currentColor;opacity:.7}
+.empty-state{padding:5rem 2rem;text-align:center}
+.empty-state__mark{font-family:'Fraunces',serif;font-style:italic;font-size:2rem;color:#C5B89E;margin-bottom:.5rem}
+.empty-state__title{font-family:'Fraunces',serif;font-size:1.25rem;color:#14181F;margin:0 0 .5rem;font-weight:500}
+.empty-state__hint{font-family:'Onest',sans-serif;font-size:.88rem;color:#7A6F5E;max-width:24rem;margin:0 auto}
+@media(max-width:760px){.products{padding:1.5rem 1rem}.products__title{font-size:1.9rem}}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="products">
+    <header class="products__head">
+        <div class="products__eyebrow">Catalogue · Service crédit</div>
+        <h1 class="products__title">Produits <em>de crédit</em><span class="products__count">{{ products|length }} référence{{ products|length|pluralize }}</span></h1>
+        <p class="products__sub">Notre gamme de financements — paramètres et conditions tarifaires.</p>
+    </header>
+
+    <section class="surface">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Code</th>
+                    <th>Produit</th>
+                    <th class="num">Min – Max</th>
+                    <th class="num">Durée</th>
+                    <th class="num">Taux</th>
+                    <th>Statut</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for p in products %}
+                <tr>
+                    <td><span class="mono">{{ p.code }}</span></td>
+                    <td><span class="product-name">{{ p.name }}</span></td>
+                    <td class="num">
+                        <span class="range-cell">
+                            <span class="figure">{{ p.min_amount|floatformat:0 }}</span>
+                            <span class="sep">&ndash;</span>
+                            <span class="figure">{{ p.max_amount|floatformat:0 }}<span class="unit">MAD</span></span>
+                        </span>
+                    </td>
+                    <td class="num"><span class="mono">{{ p.min_duration_months }}–{{ p.max_duration_months }} mo</span></td>
+                    <td class="num"><span class="rate">{{ p.base_interest_rate }}<small>%</small></span></td>
+                    <td>
+                        {% if p.is_active %}
+                        <span class="tag tag--positive"><span class="dot"></span>Actif</span>
+                        {% else %}
+                        <span class="tag tag--neutral"><span class="dot"></span>Inactif</span>
+                        {% endif %}
+                    </td>
+                </tr>
+            {% empty %}
+                <tr>
+                    <td colspan="6">
+                        <div class="empty-state">
+                            <div class="empty-state__mark">&mdash;</div>
+                            <h3 class="empty-state__title">Aucun produit configuré</h3>
+                            <p class="empty-state__hint">Créez vos premiers produits de crédit depuis l'administration Django.</p>
+                        </div>
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </section>
+</div>
+{% endblock %}

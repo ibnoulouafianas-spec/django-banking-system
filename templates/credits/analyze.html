@@ -1,0 +1,166 @@
+{% extends 'base.html' %}
+{% block title %}Analyse - {{ application.reference }}{% endblock %}
+
+{% block extra_css %}
+<style>
+.analyze{padding:2.25rem 2.5rem 3rem;max-width:1400px;margin:0 auto;font-family:'Onest',sans-serif}
+.analyze__head{padding-bottom:1.5rem;border-bottom:1px solid rgba(20,24,31,.12);margin-bottom:1.75rem;display:flex;justify-content:space-between;align-items:flex-end;gap:2rem;flex-wrap:wrap}
+.analyze__ref{font-family:'JetBrains Mono',monospace;font-size:.7rem;letter-spacing:.22em;text-transform:uppercase;color:#7A6F5E;margin-bottom:.5rem}
+.analyze__title{font-family:'Fraunces',serif;font-weight:500;font-size:2.3rem;line-height:1.05;letter-spacing:-.02em;color:#14181F;margin:0;font-variation-settings:'opsz' 96}
+.analyze__title em{font-style:italic;font-weight:400;color:#7A6F5E}
+.analyze__sub{font-family:'Fraunces',serif;font-style:italic;font-weight:400;color:#7A6F5E;font-size:1.05rem;margin:.45rem 0 0}
+.analyze__back{font-family:'JetBrains Mono',monospace;font-size:.7rem;letter-spacing:.18em;text-transform:uppercase;color:#7A6F5E;text-decoration:none}
+.analyze__back:hover{color:#14181F}
+
+.analyze-grid{display:grid;grid-template-columns:1.05fr 1fr;gap:1.75rem;align-items:start}
+@media(max-width:1000px){.analyze-grid{grid-template-columns:1fr}}
+
+.panel{background:#FFFDF7;border:1px solid rgba(20,24,31,.1);border-radius:6px;overflow:hidden}
+.panel--auto{background:#FAF6EC}
+.panel__head{padding:1.5rem 1.75rem;border-bottom:1px solid rgba(20,24,31,.1);display:flex;justify-content:space-between;align-items:baseline}
+.section-label{font-family:'JetBrains Mono',monospace;font-size:.7rem;letter-spacing:.22em;text-transform:uppercase;color:#7A6F5E;font-weight:500;display:block;margin-bottom:.25rem}
+.panel__title{font-family:'Fraunces',serif;font-weight:500;font-size:1.3rem;color:#14181F;margin:0;letter-spacing:-.01em}
+.panel__note{font-family:'Fraunces',serif;font-style:italic;color:#A89880;font-size:.85rem}
+.panel__body{padding:1.75rem}
+
+.metrics-stack{display:flex;flex-direction:column;gap:1rem}
+.metric-row{display:grid;grid-template-columns:1.5fr 1fr;gap:1rem;align-items:center;padding:.85rem 0;border-bottom:1px dashed rgba(20,24,31,.1)}
+.metric-row:last-child{border-bottom:none}
+.metric-row__label{font-family:'Onest',sans-serif;font-size:.85rem;color:#7A6F5E}
+.metric-row__value{font-family:'Fraunces',serif;font-weight:500;font-size:1.45rem;color:#14181F;text-align:right;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.metric-row__value small{font-size:.78rem;font-style:italic;color:#7A6F5E;font-weight:400;margin-left:.25rem}
+
+.score-hero{background:#FFFDF7;border:1px solid rgba(20,24,31,.18);border-radius:6px;padding:1.5rem 1.75rem;margin-bottom:1rem}
+.score-hero__label{font-family:'JetBrains Mono',monospace;font-size:.65rem;letter-spacing:.22em;text-transform:uppercase;color:#7A6F5E;margin-bottom:.4rem}
+.score-hero__value{font-family:'Fraunces',serif;font-weight:500;font-size:5rem;line-height:.9;color:#14181F;letter-spacing:-.04em;font-variation-settings:'opsz' 144;display:flex;align-items:baseline;gap:.4rem}
+.score-hero__value small{font-family:'Fraunces',serif;font-style:italic;font-size:1.5rem;font-weight:400;color:#A89880}
+.score-hero__bar{height:5px;background:#EFEBE0;border-radius:3px;overflow:hidden;margin-top:1rem}
+.score-hero__fill{height:100%;background:linear-gradient(90deg,#3D5028,#7A5520);transition:width .4s ease}
+
+.tag{display:inline-flex;align-items:center;gap:.35rem;font-family:'JetBrains Mono',monospace;font-size:.65rem;letter-spacing:.14em;text-transform:uppercase;padding:.3rem .6rem;border-radius:4px;font-weight:500}
+.tag--positive{background:#E4EDDB;color:#3D5028}.tag--negative{background:#F0DBD3;color:#7A3320}
+.tag--caution{background:#F4E6C7;color:#7A5520}.tag--info{background:#DDE4EC;color:#2C4263}.tag--neutral{background:#EFEBE0;color:#5A5040}
+.tag .dot{width:5px;height:5px;border-radius:50%;background:currentColor;opacity:.7}
+
+.recompute-form{margin-top:1.5rem;padding-top:1.25rem;border-top:1px solid rgba(20,24,31,.1)}
+.recompute-form p{font-family:'Fraunces',serif;font-style:italic;color:#7A6F5E;font-size:.88rem;margin:0 0 .85rem}
+.btn{font-family:'JetBrains Mono',monospace;font-size:.7rem;letter-spacing:.18em;text-transform:uppercase;padding:.85rem 1.35rem;border-radius:4px;border:1px solid transparent;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:.4rem;transition:all .2s ease;font-weight:500}
+.btn--primary{background:#14181F;color:#F7F4ED;border-color:#14181F}.btn--primary:hover{background:#2A2F3A}
+.btn--outline{background:transparent;color:#14181F;border-color:#14181F}.btn--outline:hover{background:#14181F;color:#F7F4ED}
+.btn--ghost{background:transparent;color:#7A6F5E;border-color:transparent}.btn--ghost:hover{color:#14181F}
+
+.form-field{margin-bottom:1.25rem}
+.field-label{display:block;font-family:'JetBrains Mono',monospace;font-size:.65rem;letter-spacing:.16em;text-transform:uppercase;color:#14181F;font-weight:500;margin-bottom:.5rem}
+.analyze input[type=text],.analyze input[type=number],.analyze select,.analyze textarea{
+    width:100%;font-family:'Onest',sans-serif;font-size:.95rem;color:#14181F;padding:.75rem .9rem;border:1px solid rgba(20,24,31,.18);background:#FFFDF7;border-radius:4px;transition:border-color .15s ease}
+.analyze input:focus,.analyze select:focus,.analyze textarea:focus{outline:none;border-color:#14181F;background:#fff}
+.analyze textarea{min-height:120px;resize:vertical}
+.form-foot{margin-top:1.75rem;display:flex;gap:.85rem;align-items:center;padding-top:1.25rem;border-top:1px solid rgba(20,24,31,.08)}
+
+.recommendation-box{padding:1rem 1.25rem;background:#F7F4ED;border-left:3px solid #14181F;margin-top:1rem;font-family:'Fraunces',serif;font-size:.95rem;color:#14181F;border-radius:0 4px 4px 0}
+.recommendation-box strong{font-weight:600;font-style:italic;color:#3D5028}
+
+@media(max-width:760px){.analyze{padding:1.5rem 1rem}.analyze__title{font-size:1.8rem}.panel__body{padding:1.25rem}}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="analyze">
+    <header class="analyze__head">
+        <div>
+            <div class="analyze__ref">{{ application.reference }} · Analyse en cours</div>
+            <h1 class="analyze__title">Analyse <em>de crédit</em></h1>
+            <p class="analyze__sub">{{ application.customer.full_name }} · {{ application.amount_requested|floatformat:2 }} MAD sur {{ application.duration_months }} mois</p>
+        </div>
+        <a href="{% url 'credits:detail' application.pk %}" class="analyze__back">&larr; Retour au dossier</a>
+    </header>
+
+    <div class="analyze-grid">
+        <section class="panel panel--auto">
+            <div class="panel__head">
+                <div>
+                    <span class="section-label">Volet 01</span>
+                    <h2 class="panel__title">Calculs automatiques</h2>
+                </div>
+                <span class="panel__note">Modèle interne</span>
+            </div>
+            <div class="panel__body">
+                <div class="score-hero">
+                    <div class="score-hero__label">Score crédit calculé</div>
+                    <div class="score-hero__value">{{ analysis.credit_score }}<small>/100</small></div>
+                    <div class="score-hero__bar"><div class="score-hero__fill" style="width:{{ analysis.credit_score }}%"></div></div>
+                </div>
+
+                <div class="metrics-stack">
+                    <div class="metric-row">
+                        <div class="metric-row__label">Ratio endettement (DTI)</div>
+                        <div class="metric-row__value">{{ analysis.dti_ratio }}<small>%</small></div>
+                    </div>
+                    <div class="metric-row">
+                        <div class="metric-row__label">Mensualité estimée</div>
+                        <div class="metric-row__value">{{ analysis.monthly_payment|floatformat:2 }}<small>MAD</small></div>
+                    </div>
+                    <div class="metric-row">
+                        <div class="metric-row__label">Intérêts totaux</div>
+                        <div class="metric-row__value">{{ analysis.total_interest|floatformat:2 }}<small>MAD</small></div>
+                    </div>
+                    <div class="metric-row">
+                        <div class="metric-row__label">Niveau de risque</div>
+                        <div style="text-align:right"><span class="tag {% if analysis.risk_level == 'low' %}tag--positive{% elif analysis.risk_level == 'medium' %}tag--info{% elif analysis.risk_level == 'high' %}tag--caution{% else %}tag--negative{% endif %}"><span class="dot"></span>{{ analysis.get_risk_level_display }}</span></div>
+                    </div>
+                </div>
+
+                <div class="recommendation-box">
+                    Recommandation du modèle : <strong>{{ analysis.get_recommendation_display }}</strong>
+                </div>
+
+                <form method="post" action="{% url 'credits:analyze' application.pk %}" class="recompute-form">
+                    {% csrf_token %}
+                    <p>Les paramètres ont évolué ? Relancez le calcul.</p>
+                    <button name="action" value="recompute" class="btn btn--outline">&#x21bb; Recalculer le modèle</button>
+                </form>
+            </div>
+        </section>
+
+        <section class="panel">
+            <div class="panel__head">
+                <div>
+                    <span class="section-label">Volet 02</span>
+                    <h2 class="panel__title">Décision analyste</h2>
+                </div>
+                <span class="panel__note">Jugement humain</span>
+            </div>
+            <div class="panel__body">
+                <form method="post" action="{% url 'credits:analyze' application.pk %}">
+                    {% csrf_token %}
+                    <div class="form-field">
+                        <label class="field-label">Score crédit ajusté</label>
+                        {{ form.credit_score }}
+                        {{ form.credit_score.errors }}
+                    </div>
+                    <div class="form-field">
+                        <label class="field-label">Niveau de risque</label>
+                        {{ form.risk_level }}
+                        {{ form.risk_level.errors }}
+                    </div>
+                    <div class="form-field">
+                        <label class="field-label">Recommandation</label>
+                        {{ form.recommendation }}
+                        {{ form.recommendation.errors }}
+                    </div>
+                    <div class="form-field">
+                        <label class="field-label">Notes d'analyste</label>
+                        {{ form.analyst_notes }}
+                        {{ form.analyst_notes.errors }}
+                    </div>
+
+                    <div class="form-foot">
+                        <button type="submit" class="btn btn--primary">Enregistrer l'analyse &rarr;</button>
+                        <a href="{% url 'credits:detail' application.pk %}" class="btn btn--ghost">Retour</a>
+                    </div>
+                </form>
+            </div>
+        </section>
+    </div>
+</div>
+{% endblock %}

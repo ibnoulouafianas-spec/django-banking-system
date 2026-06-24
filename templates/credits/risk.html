@@ -1,0 +1,131 @@
+{% extends 'base.html' %}
+{% block title %}Évaluation des risques - {{ application.reference }}{% endblock %}
+
+{% block extra_css %}
+<style>
+.risk{padding:2.25rem 2.5rem 3rem;max-width:1100px;margin:0 auto;font-family:'Onest',sans-serif}
+.risk__head{padding-bottom:1.5rem;border-bottom:1px solid rgba(20,24,31,.12);margin-bottom:1.75rem;display:flex;justify-content:space-between;align-items:flex-end;gap:2rem;flex-wrap:wrap}
+.risk__ref{font-family:'JetBrains Mono',monospace;font-size:.7rem;letter-spacing:.22em;text-transform:uppercase;color:#7A6F5E;margin-bottom:.5rem}
+.risk__title{font-family:'Fraunces',serif;font-weight:500;font-size:2.3rem;line-height:1.05;letter-spacing:-.02em;color:#14181F;margin:0;font-variation-settings:'opsz' 96}
+.risk__title em{font-style:italic;font-weight:400;color:#7A6F5E}
+.risk__sub{font-family:'Fraunces',serif;font-style:italic;font-weight:400;color:#7A6F5E;font-size:1.05rem;margin:.45rem 0 0}
+.risk__back{font-family:'JetBrains Mono',monospace;font-size:.7rem;letter-spacing:.18em;text-transform:uppercase;color:#7A6F5E;text-decoration:none}
+.risk__back:hover{color:#14181F}
+
+.prior-alert{background:#FAF6EC;border:1px solid rgba(20,24,31,.15);border-left:3px solid #7A5520;border-radius:0 6px 6px 0;padding:1.25rem 1.5rem;margin-bottom:1.5rem;display:flex;justify-content:space-between;align-items:center;gap:2rem;flex-wrap:wrap}
+.prior-alert__label{font-family:'JetBrains Mono',monospace;font-size:.65rem;letter-spacing:.2em;text-transform:uppercase;color:#7A6F5E;margin-bottom:.4rem}
+.prior-alert__head{font-family:'Fraunces',serif;font-style:italic;font-size:1.05rem;color:#14181F;font-weight:500}
+.prior-alert__metrics{display:flex;gap:1.5rem;font-family:'Onest',sans-serif;font-size:.88rem;flex-wrap:wrap}
+.prior-alert__metric{display:flex;flex-direction:column;gap:.2rem}
+.prior-alert__metric small{font-family:'JetBrains Mono',monospace;font-size:.6rem;letter-spacing:.18em;text-transform:uppercase;color:#7A6F5E}
+.prior-alert__metric strong{font-family:'Fraunces',serif;font-size:1.25rem;font-weight:500;color:#14181F;letter-spacing:-.01em}
+
+.surface{background:#FFFDF7;border:1px solid rgba(20,24,31,.1);border-radius:6px;overflow:hidden}
+.form-section{padding:1.75rem 2rem;border-bottom:1px solid rgba(20,24,31,.1)}
+.form-section:last-of-type{border-bottom:none}
+.section-label{font-family:'JetBrains Mono',monospace;font-size:.7rem;letter-spacing:.22em;text-transform:uppercase;color:#7A6F5E;font-weight:500;display:block;margin-bottom:.3rem}
+.form-section__num{font-family:'Fraunces',serif;font-style:italic;font-size:.85rem;color:#A89880;margin-left:.5rem;font-weight:400;letter-spacing:0}
+.form-section__hint{font-family:'Fraunces',serif;font-style:italic;color:#7A6F5E;font-size:.95rem;margin:0 0 1.25rem}
+
+.form-grid{display:grid;grid-template-columns:repeat(12,1fr);gap:1.25rem 1.5rem}
+.col-12{grid-column:span 12}.col-6{grid-column:span 6}
+@media(max-width:760px){.col-6{grid-column:span 12}}
+.field-label{display:block;font-family:'JetBrains Mono',monospace;font-size:.65rem;letter-spacing:.16em;text-transform:uppercase;color:#14181F;font-weight:500;margin-bottom:.5rem}
+.risk input[type=text],.risk input[type=number],.risk select,.risk textarea{
+    width:100%;font-family:'Onest',sans-serif;font-size:.95rem;color:#14181F;padding:.75rem .9rem;border:1px solid rgba(20,24,31,.18);background:#FFFDF7;border-radius:4px;transition:border-color .15s ease}
+.risk input:focus,.risk select:focus,.risk textarea:focus{outline:none;border-color:#14181F;background:#fff}
+.risk textarea{min-height:90px;resize:vertical}
+.errorlist{list-style:none;padding:0;margin:.4rem 0 0;font-family:'Onest',sans-serif;font-size:.78rem;color:#A03520}
+
+.form-foot{padding:1.75rem 2rem;background:#FAF6EC;border-top:1px solid rgba(20,24,31,.1);display:flex;align-items:center;gap:1rem}
+.btn{font-family:'JetBrains Mono',monospace;font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;padding:.95rem 1.6rem;border-radius:4px;border:1px solid transparent;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:.5rem;transition:all .2s ease;font-weight:500}
+.btn--primary{background:#14181F;color:#F7F4ED;border-color:#14181F}.btn--primary:hover{background:#2A2F3A}
+.btn--ghost{background:transparent;color:#7A6F5E;border-color:transparent}.btn--ghost:hover{color:#14181F}
+.foot-note{margin-left:auto;font-family:'Fraunces',serif;font-style:italic;color:#7A6F5E;font-size:.85rem}
+
+@media(max-width:760px){.risk{padding:1.5rem 1rem}.risk__title{font-size:1.8rem}.form-section,.form-foot{padding:1.25rem}}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="risk">
+    <header class="risk__head">
+        <div>
+            <div class="risk__ref">{{ application.reference }} · Décision chef d'agence</div>
+            <h1 class="risk__title">Évaluation <em>des risques</em></h1>
+            <p class="risk__sub">{{ application.customer.full_name }} · {{ application.amount_requested|floatformat:2 }} MAD sur {{ application.duration_months }} mois</p>
+        </div>
+        <a href="{% url 'credits:detail' application.pk %}" class="risk__back">&larr; Retour au dossier</a>
+    </header>
+
+    {% if application.analysis %}
+    <aside class="prior-alert">
+        <div>
+            <div class="prior-alert__label">Analyse préalable</div>
+            <div class="prior-alert__head">Synthèse fournie par l'analyste</div>
+        </div>
+        <div class="prior-alert__metrics">
+            <div class="prior-alert__metric"><small>Score</small><strong>{{ application.analysis.credit_score }}/100</strong></div>
+            <div class="prior-alert__metric"><small>Risque</small><strong>{{ application.analysis.get_risk_level_display }}</strong></div>
+            <div class="prior-alert__metric"><small>Recommandation</small><strong>{{ application.analysis.get_recommendation_display }}</strong></div>
+        </div>
+    </aside>
+    {% endif %}
+
+    <form method="post" class="surface">
+        {% csrf_token %}
+
+        <section class="form-section">
+            <span class="section-label">Quantification <span class="form-section__num">01</span></span>
+            <p class="form-section__hint">Pondérez le risque et l'exposition portée par l'établissement.</p>
+            <div class="form-grid">
+                <div class="col-6">
+                    <label class="field-label">Score de risque (0 - 100)</label>
+                    {{ form.risk_score }}
+                    {{ form.risk_score.errors }}
+                </div>
+                <div class="col-6">
+                    <label class="field-label">Exposition (MAD)</label>
+                    {{ form.exposure_amount }}
+                    {{ form.exposure_amount.errors }}
+                </div>
+            </div>
+        </section>
+
+        <section class="form-section">
+            <span class="section-label">Mesures de mitigation <span class="form-section__num">02</span></span>
+            <p class="form-section__hint">Garanties, conditions ou contreparties requises.</p>
+            <div class="form-grid">
+                <div class="col-12">
+                    <label class="field-label">Mesures de mitigation</label>
+                    {{ form.mitigations }}
+                    {{ form.mitigations.errors }}
+                </div>
+            </div>
+        </section>
+
+        <section class="form-section">
+            <span class="section-label">Décision <span class="form-section__num">03</span></span>
+            <p class="form-section__hint">Verdict final du chef d'agence et justification motivée.</p>
+            <div class="form-grid">
+                <div class="col-6">
+                    <label class="field-label">Décision</label>
+                    {{ form.decision }}
+                    {{ form.decision.errors }}
+                </div>
+                <div class="col-12">
+                    <label class="field-label">Notes / Motif de la décision</label>
+                    {{ form.notes }}
+                    {{ form.notes.errors }}
+                </div>
+            </div>
+        </section>
+
+        <div class="form-foot">
+            <button type="submit" class="btn btn--primary">Enregistrer la décision &rarr;</button>
+            <a href="{% url 'credits:detail' application.pk %}" class="btn btn--ghost">Retour</a>
+            <span class="foot-note">La décision est tracée et notifiée au client.</span>
+        </div>
+    </form>
+</div>
+{% endblock %}

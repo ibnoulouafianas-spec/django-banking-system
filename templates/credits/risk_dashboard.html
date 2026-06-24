@@ -1,0 +1,160 @@
+{% extends 'base.html' %}
+{% block title %}Tableau d'analyse des risques - {{ APP_NAME }}{% endblock %}
+
+{% block extra_css %}
+<style>
+.risk-dash{padding:2.25rem 2.5rem 3rem;max-width:1500px;margin:0 auto;font-family:'Onest',sans-serif}
+.risk-dash__head{padding-bottom:1.5rem;border-bottom:1px solid rgba(20,24,31,.12);margin-bottom:1.75rem}
+.risk-dash__eyebrow{font-family:'JetBrains Mono',monospace;font-size:.68rem;letter-spacing:.22em;text-transform:uppercase;color:#7A6F5E;margin-bottom:.5rem}
+.risk-dash__title{font-family:'Fraunces',serif;font-weight:500;font-size:2.5rem;line-height:1.05;letter-spacing:-.02em;color:#14181F;margin:0;font-variation-settings:'opsz' 96}
+.risk-dash__title em{font-style:italic;font-weight:400;color:#7A6F5E}
+.risk-dash__sub{font-family:'Fraunces',serif;font-style:italic;color:#7A6F5E;font-size:1.05rem;margin:.5rem 0 0}
+
+.kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:2rem}
+@media(max-width:1000px){.kpi-row{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.kpi-row{grid-template-columns:1fr}}
+.metric{background:#FFFDF7;border:1px solid rgba(20,24,31,.1);border-radius:6px;padding:1.5rem 1.6rem;position:relative}
+.metric--accent{background:#FAF6EC}
+.metric__label{font-family:'JetBrains Mono',monospace;font-size:.62rem;letter-spacing:.22em;text-transform:uppercase;color:#7A6F5E;margin-bottom:.6rem;display:block}
+.metric__value{font-family:'Fraunces',serif;font-weight:500;font-size:2.4rem;line-height:1;color:#14181F;letter-spacing:-.03em;font-variation-settings:'opsz' 96;font-variant-numeric:tabular-nums;display:flex;align-items:baseline;gap:.3rem}
+.metric__value small{font-family:'Fraunces',serif;font-style:italic;font-size:.95rem;font-weight:400;color:#A89880}
+.metric__value .unit{font-family:'JetBrains Mono',monospace;font-size:.7rem;font-weight:400;color:#7A6F5E;letter-spacing:.14em;margin-left:.25rem;text-transform:uppercase}
+.metric__value.danger{color:#7A3320}
+.metric__trend{font-family:'Fraunces',serif;font-style:italic;color:#7A6F5E;font-size:.85rem;margin-top:.6rem}
+
+.section{margin-bottom:2rem}
+.section__head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:1rem;padding-bottom:.85rem;border-bottom:1px solid rgba(20,24,31,.12)}
+.section-label{font-family:'JetBrains Mono',monospace;font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:#14181F;font-weight:500;display:block}
+.section__sub{font-family:'Fraunces',serif;font-style:italic;color:#7A6F5E;font-size:.95rem}
+
+.surface{background:#FFFDF7;border:1px solid rgba(20,24,31,.1);border-radius:6px;overflow:hidden}
+.distribution{padding:1.5rem 1.75rem;display:flex;flex-direction:column;gap:.85rem}
+.dist-row{display:grid;grid-template-columns:140px 1fr 60px;gap:1rem;align-items:center}
+.dist-row__label{font-family:'JetBrains Mono',monospace;font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:#14181F;font-weight:500}
+.dist-row__rail{height:14px;background:#EFEBE0;border-radius:7px;overflow:hidden;position:relative}
+.dist-row__fill{height:100%;background:linear-gradient(90deg,#3D5028 0%,#7A5520 60%,#A03520 100%);border-radius:7px;transition:width .4s ease;min-width:2px}
+.dist-row__count{font-family:'Fraunces',serif;font-weight:500;font-size:1.05rem;color:#14181F;text-align:right;font-variant-numeric:tabular-nums}
+
+.data-table{width:100%;border-collapse:collapse;font-family:'Onest',sans-serif}
+.data-table thead th{font-family:'JetBrains Mono',monospace;font-size:.68rem;letter-spacing:.18em;text-transform:uppercase;color:#7A6F5E;font-weight:500;padding:1rem 1.25rem;text-align:left;border-bottom:1px solid rgba(20,24,31,.12);background:#FAF6EC}
+.data-table thead th.num{text-align:right}
+.data-table tbody td{padding:1.1rem 1.25rem;border-bottom:1px solid rgba(20,24,31,.06);font-size:.92rem;color:#14181F;vertical-align:middle}
+.data-table tbody tr:last-child td{border-bottom:none}
+.data-table tbody tr:hover{background:#FAF6EC}
+.num{text-align:right;white-space:nowrap}
+.mono{font-family:'JetBrains Mono',monospace;font-size:.82rem;color:#14181F;letter-spacing:.04em}
+.figure{font-family:'Fraunces',serif;font-weight:500;font-variant-numeric:tabular-nums;letter-spacing:-.01em;color:#14181F;font-size:1.02rem}
+.figure .unit{font-family:'JetBrains Mono',monospace;font-size:.62rem;letter-spacing:.14em;color:#7A6F5E;margin-left:.25rem;text-transform:uppercase;font-weight:400}
+.score-mini{font-family:'Fraunces',serif;font-weight:500;color:#14181F}
+.score-mini small{font-family:'JetBrains Mono',monospace;font-size:.65rem;color:#7A6F5E;letter-spacing:.1em}
+
+.tag{display:inline-flex;align-items:center;gap:.35rem;font-family:'JetBrains Mono',monospace;font-size:.65rem;letter-spacing:.14em;text-transform:uppercase;padding:.3rem .6rem;border-radius:4px;font-weight:500}
+.tag--positive{background:#E4EDDB;color:#3D5028}.tag--negative{background:#F0DBD3;color:#7A3320}
+.tag--caution{background:#F4E6C7;color:#7A5520}.tag--info{background:#DDE4EC;color:#2C4263}.tag--neutral{background:#EFEBE0;color:#5A5040}
+.tag .dot{width:5px;height:5px;border-radius:50%;background:currentColor;opacity:.7}
+.row-view{font-family:'JetBrains Mono',monospace;font-size:.68rem;letter-spacing:.18em;text-transform:uppercase;color:#14181F;text-decoration:none}
+.row-view:hover{opacity:.6}
+.dash{color:#C5B89E;font-family:'Fraunces',serif;font-style:italic}
+.empty-row{padding:3rem 2rem;text-align:center;font-family:'Fraunces',serif;font-style:italic;color:#A89880;font-size:1rem}
+
+@media(max-width:760px){.risk-dash{padding:1.5rem 1rem}.risk-dash__title{font-size:1.9rem}.dist-row{grid-template-columns:100px 1fr 50px}}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="risk-dash">
+    <header class="risk-dash__head">
+        <div class="risk-dash__eyebrow">Pilotage des risques · Chef d'agence</div>
+        <h1 class="risk-dash__title">Tableau <em>d'analyse des risques</em></h1>
+        <p class="risk-dash__sub">Portefeuille de crédits · vue chef d'agence — instruction et arbitrage.</p>
+    </header>
+
+    <section class="kpi-row">
+        <div class="metric">
+            <span class="metric__label">En attente</span>
+            <div class="metric__value">{{ pending|length }}<small>doss.</small></div>
+            <div class="metric__trend">Dossiers en file d'instruction</div>
+        </div>
+        <div class="metric metric--accent">
+            <span class="metric__label">Risque élevé / critique</span>
+            <div class="metric__value danger">{{ high_risk_count }}</div>
+            <div class="metric__trend">Vigilance requise</div>
+        </div>
+        <div class="metric">
+            <span class="metric__label">Score moyen</span>
+            <div class="metric__value">{{ avg_score|floatformat:0 }}<small>/100</small></div>
+            <div class="metric__trend">Solvabilité moyenne du pool</div>
+        </div>
+        <div class="metric metric--accent">
+            <span class="metric__label">Exposition totale</span>
+            <div class="metric__value">{{ total_exposure|floatformat:0 }}<span class="unit">MAD</span></div>
+            <div class="metric__trend">Encours cumulé sur dossiers évalués</div>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="section__head">
+            <span class="section-label">Répartition par niveau</span>
+            <span class="section__sub">Distribution du portefeuille par catégorie de risque</span>
+        </div>
+        <div class="surface">
+            <div class="distribution">
+                {% for row in by_level %}
+                <div class="dist-row">
+                    <div class="dist-row__label">{{ row.risk_level|default:"Non classé" }}</div>
+                    <div class="dist-row__rail"><div class="dist-row__fill" style="width:{% widthratio row.c 1 12 %}%;max-width:100%"></div></div>
+                    <div class="dist-row__count">{{ row.c }}</div>
+                </div>
+                {% empty %}
+                <div class="empty-row">Aucune donnée de répartition disponible.</div>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="section__head">
+            <span class="section-label">Demandes à traiter</span>
+            <span class="section__sub">File d'attente — {{ pending|length }} dossier{{ pending|length|pluralize }}</span>
+        </div>
+        <div class="surface">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Référence</th>
+                        <th>Client</th>
+                        <th class="num">Montant</th>
+                        <th class="num">Score</th>
+                        <th>Risque</th>
+                        <th>Statut</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for app in pending %}
+                    <tr>
+                        <td><span class="mono">{{ app.reference }}</span></td>
+                        <td>{{ app.customer.full_name }}</td>
+                        <td class="num"><span class="figure">{{ app.amount_requested|floatformat:2 }}<span class="unit">MAD</span></span></td>
+                        <td class="num">
+                            {% if app.analysis %}
+                            <span class="score-mini">{{ app.analysis.credit_score }}<small>/100</small></span>
+                            {% else %}<span class="dash">&mdash;</span>{% endif %}
+                        </td>
+                        <td>
+                            {% if app.analysis %}
+                                <span class="tag {% if app.analysis.risk_level == 'low' %}tag--positive{% elif app.analysis.risk_level == 'medium' %}tag--info{% elif app.analysis.risk_level == 'high' %}tag--caution{% else %}tag--negative{% endif %}"><span class="dot"></span>{{ app.analysis.get_risk_level_display }}</span>
+                            {% else %}<span class="dash">&mdash;</span>{% endif %}
+                        </td>
+                        <td><span class="tag tag--neutral"><span class="dot"></span>{{ app.get_status_display }}</span></td>
+                        <td class="num"><a href="{% url 'credits:detail' app.pk %}" class="row-view">Voir &rarr;</a></td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="7"><div class="empty-row">Aucune demande en attente d'arbitrage.</div></td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>
+{% endblock %}
